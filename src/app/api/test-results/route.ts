@@ -3,7 +3,9 @@ import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { GameScoreEntry } from "@/types/learning";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "bolenglish-data")
+  : path.join(process.cwd(), ".data");
 const RESULTS_FILE = path.join(DATA_DIR, "shared-results.json");
 
 function ensureStore() {

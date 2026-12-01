@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .data/
+.vercel/
 out/
 .env
 .env.local
@@ -8,3 +9,6 @@ out/
 npm-debug.log*
 .DS_Store
 next-env.d.ts
+
+.vercel
+.env*
