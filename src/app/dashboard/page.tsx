@@ -22,10 +22,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { FLASHCARDS, getLocalDateKey } from "@/data/vocabulary";
+import {
+  getLocalDateKey,
+  loadDynamicVocab,
+  mergeVocabPool,
+} from "@/data/vocabulary";
 import { LevelBadge } from "@/components/LevelBadge";
 import { speakEnglish } from "@/lib/speech";
-import { UserProfileDetails } from "@/types/learning";
+import { FlashcardItem, UserProfileDetails } from "@/types/learning";
 
 const ROLE_OPTIONS = [
   "School / College Student",
@@ -131,8 +135,10 @@ export default function DashboardPage() {
   const todayKey = getLocalDateKey();
   const [revisedTodayIds, setRevisedTodayIds] = useState<string[]>([]);
   const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null);
+  const [dynamicVocab, setDynamicVocab] = useState<FlashcardItem[]>([]);
 
   useEffect(() => {
+    setDynamicVocab(loadDynamicVocab());
     try {
       const raw = localStorage.getItem(`bolenglish_srs_${todayKey}`);
       if (raw) {
@@ -321,7 +327,8 @@ export default function DashboardPage() {
     setTimeout(() => setSavedToast(""), 3000);
   };
 
-  const savedCards = FLASHCARDS.filter((c) =>
+  const allVocabPool = mergeVocabPool(dynamicVocab);
+  const savedCards = allVocabPool.filter((c) =>
     student.savedPhrases.includes(c.id)
   );
   const dueTodayCards =

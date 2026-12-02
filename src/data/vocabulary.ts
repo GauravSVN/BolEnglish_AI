@@ -523,3 +523,53 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     hindiExplanation: "'One of my' के बाद हमेशा plural noun ('friends') आता है।",
   },
 ];
+
+const DYNAMIC_VOCAB_STORAGE_KEY = "bolenglish_dynamic_vocab_v1";
+
+export function loadDynamicVocab(): FlashcardItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(DYNAMIC_VOCAB_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as FlashcardItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function appendDynamicVocab(incoming: FlashcardItem[]): FlashcardItem[] {
+  const existing = loadDynamicVocab();
+  const seen = new Set([
+    ...FLASHCARDS.map((c) => c.phrase.toLowerCase()),
+    ...existing.map((c) => c.phrase.toLowerCase()),
+  ]);
+  const fresh: FlashcardItem[] = [];
+  for (const item of incoming) {
+    const key = item.phrase.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    fresh.push(item);
+  }
+  const merged = [...fresh, ...existing];
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(DYNAMIC_VOCAB_STORAGE_KEY, JSON.stringify(merged));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return merged;
+}
+
+export function mergeVocabPool(dynamicCards: FlashcardItem[]): FlashcardItem[] {
+  const seen = new Set<string>();
+  const combined: FlashcardItem[] = [];
+  for (const item of [...dynamicCards, ...FLASHCARDS]) {
+    const key = item.phrase.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    combined.push(item);
+  }
+  return combined;
+}

@@ -1,13 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Volume2, Bookmark, CheckCircle2, RotateCw } from "lucide-react";
+import { Volume2, Bookmark, CheckCircle2, RotateCw, Sparkles } from "lucide-react";
 import { FlashcardItem } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
 import { speakEnglish } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
 
-export function FlashcardDeck({ cards }: { cards: FlashcardItem[] }) {
+export function FlashcardDeck({
+  cards,
+  onLoadMore,
+  loadingMore = false,
+}: {
+  cards: FlashcardItem[];
+  onLoadMore?: () => Promise<number> | void;
+  loadingMore?: boolean;
+}) {
   const { bilingual, student, toggleMasterCard, toggleSavePhrase } = useApp();
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -25,9 +33,15 @@ export function FlashcardDeck({ cards }: { cards: FlashcardItem[] }) {
 
   const isMastered = student.masteredCards.includes(current.id);
   const isSaved = student.savedPhrases.includes(current.id);
+  const isLastCard = safeIdx === cards.length - 1;
 
-  const go = (delta: number) => {
+  const go = async (delta: number) => {
     setFlipped(false);
+    if (delta > 0 && isLastCard && onLoadMore && !loadingMore) {
+      await onLoadMore();
+      setIndex(0);
+      return;
+    }
     setIndex((prev) => (prev + delta + cards.length) % cards.length);
   };
 
@@ -130,10 +144,19 @@ export function FlashcardDeck({ cards }: { cards: FlashcardItem[] }) {
             {isMastered ? "Mastered" : "Mark Mastered"}
           </button>
           <button
-            onClick={() => go(1)}
-            className="px-4 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold shadow-sm"
+            onClick={() => void go(1)}
+            disabled={loadingMore}
+            className="px-4 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold shadow-sm inline-flex items-center gap-1 disabled:opacity-60"
           >
-            Next →
+            {loadingMore ? (
+              "Loading AI Words..."
+            ) : isLastCard && onLoadMore ? (
+              <>
+                <Sparkles className="w-3.5 h-3.5" /> Load Fresh Words →
+              </>
+            ) : (
+              "Next →"
+            )}
           </button>
         </div>
       </div>
