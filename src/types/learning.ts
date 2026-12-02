@@ -90,6 +90,7 @@ export interface StudentState {
   name: string;
   assignedLevel: LearningLevel;
   streakDays: number;
+  lastActiveDate?: string;
   xpPoints: number;
   completedLessons: string[];
   masteredCards: string[];

@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { StudentState } from "@/types/learning";
+import { getLocalDateKey } from "@/data/vocabulary";
 
 export interface StoredUser {
   id: string;
@@ -36,6 +37,7 @@ export function createInitialStudentState(name: string): StudentState {
     name,
     assignedLevel: "beginner",
     streakDays: 1,
+    lastActiveDate: getLocalDateKey(),
     xpPoints: 0,
     completedLessons: [],
     masteredCards: [],

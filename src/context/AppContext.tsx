@@ -14,34 +14,80 @@ import {
   UserProfileDetails,
 } from "@/types/learning";
 import { createClient } from "@/lib/supabase/client";
+import { getLocalDateKey } from "@/data/vocabulary";
 
 const STORAGE_PREFIX = "bolenglish_student_state_v2";
 const THEME_KEY = "bolenglish_theme";
 const BILINGUAL_KEY = "bolenglish_bilingual";
 
+function diffCalendarDays(prevKey: string, todayKey: string): number {
+  const p = prevKey.split("-").map(Number);
+  const t = todayKey.split("-").map(Number);
+  if (p.length !== 3 || t.length !== 3) return 0;
+  const prevMs = Date.UTC(p[0], p[1] - 1, p[2]);
+  const todayMs = Date.UTC(t[0], t[1] - 1, t[2]);
+  return Math.round((todayMs - prevMs) / 86_400_000);
+}
+
+function applyDailyStreak(
+  state: StudentState,
+  todayKey = getLocalDateKey()
+): { state: StudentState; changed: boolean } {
+  if (!state.lastActiveDate) {
+    // First real date-tracked day (do not preserve old dummy 7-day seed)
+    const isLegacyDummy =
+      state.streakDays === 7 &&
+      state.xpPoints === 140 &&
+      state.completedLessons.length <= 2;
+    return {
+      state: {
+        ...state,
+        streakDays: isLegacyDummy ? 1 : Math.max(1, state.streakDays || 1),
+        lastActiveDate: todayKey,
+      },
+      changed: true,
+    };
+  }
+
+  const diff = diffCalendarDays(state.lastActiveDate, todayKey);
+  if (diff <= 0) {
+    return { state, changed: false };
+  }
+
+  // Next consecutive day -> +1 streak; missed day(s) -> reset to 1
+  const nextStreak = diff === 1 ? (state.streakDays || 0) + 1 : 1;
+  return {
+    state: {
+      ...state,
+      streakDays: nextStreak,
+      lastActiveDate: todayKey,
+      practiceMinutesToday: 0,
+      dailyChecklist: {
+        lesson: false,
+        vocab: false,
+        speaking: false,
+      },
+    },
+    changed: true,
+  };
+}
+
 const DEFAULT_STATE: StudentState = {
-  name: "Rahul",
-  assignedLevel: "intermediate",
-  streakDays: 7,
-  xpPoints: 140,
-  completedLessons: ["beg-day-1", "int-day-1"],
-  masteredCards: ["fc-1"],
-  savedPhrases: ["fc-3", "fc-6"],
+  name: "Learner",
+  assignedLevel: "beginner",
+  streakDays: 1,
+  lastActiveDate: "",
+  xpPoints: 0,
+  completedLessons: [],
+  masteredCards: [],
+  savedPhrases: [],
   dailyChecklist: {
-    lesson: true,
-    vocab: true,
+    lesson: false,
+    vocab: false,
     speaking: false,
   },
-  practiceMinutesToday: 10,
-  recentFeedback: [
-    {
-      id: "rf-1",
-      mode: "Job Interview Roleplay",
-      summary:
-        'Replace "I am having 2 years experience" with "I have 2 years of experience."',
-      date: "Today",
-    },
-  ],
+  practiceMinutesToday: 0,
+  recentFeedback: [],
 };
 
 interface AppContextValue {
@@ -82,16 +128,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   const loadLocalGuestState = useCallback(() => {
+    const todayKey = getLocalDateKey();
     const savedState = localStorage.getItem(getStorageKey(null));
     if (savedState) {
       try {
-        setStudent({ ...DEFAULT_STATE, ...JSON.parse(savedState) });
+        const parsed = { ...DEFAULT_STATE, ...JSON.parse(savedState) } as StudentState;
+        const { state: synced, changed } = applyDailyStreak(parsed, todayKey);
+        setStudent(synced);
+        if (changed) {
+          localStorage.setItem(getStorageKey(null), JSON.stringify(synced));
+        }
         return;
       } catch {
         // ignore invalid json
       }
     }
-    setStudent(DEFAULT_STATE);
+    const fresh: StudentState = { ...DEFAULT_STATE, lastActiveDate: todayKey };
+    localStorage.setItem(getStorageKey(null), JSON.stringify(fresh));
+    setStudent(fresh);
   }, []);
 
   const refreshSession = useCallback(async () => {
@@ -125,18 +179,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         if (data.user?.email) {
           setUserEmail(data.user.email);
+          const todayKey = getLocalDateKey();
           if (data.studentState) {
-            const merged = { ...DEFAULT_STATE, ...data.studentState };
-            setStudent(merged);
+            const merged = { ...DEFAULT_STATE, ...data.studentState } as StudentState;
+            const { state: synced, changed } = applyDailyStreak(merged, todayKey);
+            setStudent(synced);
             localStorage.setItem(
               getStorageKey(data.user.email),
-              JSON.stringify(merged)
+              JSON.stringify(synced)
             );
+            if (changed) {
+              void fetch("/api/auth/me", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ studentState: synced }),
+              }).catch(() => {});
+            }
           } else {
             const cached = localStorage.getItem(getStorageKey(data.user.email));
             if (cached) {
               try {
-                setStudent({ ...DEFAULT_STATE, ...JSON.parse(cached) });
+                const parsed = { ...DEFAULT_STATE, ...JSON.parse(cached) } as StudentState;
+                const { state: synced, changed } = applyDailyStreak(parsed, todayKey);
+                setStudent(synced);
+                if (changed) {
+                  localStorage.setItem(
+                    getStorageKey(data.user.email),
+                    JSON.stringify(synced)
+                  );
+                }
                 return;
               } catch {
                 // fallback to name from verified session
@@ -145,6 +216,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setStudent({
               ...DEFAULT_STATE,
               name: data.user.name || data.user.email.split("@")[0] || "Learner",
+              lastActiveDate: todayKey,
             });
           }
           return;
@@ -172,21 +244,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [refreshSession]);
 
   const persistStudent = (next: StudentState) => {
-    setStudent(next);
-    localStorage.setItem(getStorageKey(userEmail), JSON.stringify(next));
+    const { state: synced } = applyDailyStreak(next, getLocalDateKey());
+    setStudent(synced);
+    localStorage.setItem(getStorageKey(userEmail), JSON.stringify(synced));
     if (userEmail && !createClient()) {
       void fetch("/api/auth/me", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentState: next }),
+        body: JSON.stringify({ studentState: synced }),
       }).catch(() => {});
     }
   };
 
   const applyAuthenticatedUser = (email: string, state: StudentState) => {
+    const { state: synced, changed } = applyDailyStreak(state, getLocalDateKey());
     setUserEmail(email);
-    setStudent(state);
-    localStorage.setItem(getStorageKey(email), JSON.stringify(state));
+    setStudent(synced);
+    localStorage.setItem(getStorageKey(email), JSON.stringify(synced));
+    if (changed && !createClient()) {
+      void fetch("/api/auth/me", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentState: synced }),
+      }).catch(() => {});
+    }
   };
 
   const toggleTheme = () => {
