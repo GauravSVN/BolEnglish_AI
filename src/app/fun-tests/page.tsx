@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Shuffle,
@@ -16,8 +16,19 @@ import {
   Copy,
   MessageCircle,
   Check,
+  Mic,
+  MicOff,
+  Clock,
+  Crown,
+  Flame,
 } from "lucide-react";
-import { FUN_GAMES, FUN_TEST_POOL, pickFunChallenges } from "@/data/fun-tests";
+import {
+  FUN_GAMES,
+  FUN_TEST_POOL,
+  getDailyJamChallenge,
+  pickFunChallenges,
+} from "@/data/fun-tests";
+import { getLocalDateKey } from "@/data/vocabulary";
 import {
   FunGameType,
   FunTestChallenge,
@@ -46,6 +57,35 @@ interface GradedResult {
 }
 
 const LEVELS: LearningLevel[] = ["beginner", "intermediate", "advanced"];
+
+interface LeaderboardRow {
+  id: string;
+  name: string;
+  city: string;
+  xp: number;
+  streak: number;
+  level: LearningLevel;
+  isYou?: boolean;
+}
+
+const SAMPLE_LEARNERS: LeaderboardRow[] = [
+  { id: "lb-1", name: "Ananya Sharma", city: "Jaipur", xp: 680, streak: 14, level: "advanced" },
+  { id: "lb-2", name: "Rohan Verma", city: "Lucknow", xp: 520, streak: 11, level: "intermediate" },
+  { id: "lb-3", name: "Priya Nair", city: "Kochi", xp: 410, streak: 9, level: "intermediate" },
+  { id: "lb-4", name: "Arjun Patel", city: "Ahmedabad", xp: 295, streak: 6, level: "beginner" },
+  { id: "lb-5", name: "Sneha Gupta", city: "Patna", xp: 185, streak: 4, level: "beginner" },
+];
+
+type SpeechRecognitionConstructor = new () => {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((ev: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
 
 function buildShareText(graded: GradedResult, shareUrl: string): string {
   const lines = [
@@ -84,9 +124,47 @@ function FunTestsContent() {
   const [copiedMode, setCopiedMode] = useState<"link" | "qa" | null>(null);
   const [loadingShared, setLoadingShared] = useState(false);
 
+  // Daily 60-Sec JAM state
+  const [jamSeconds, setJamSeconds] = useState(60);
+  const [jamRunning, setJamRunning] = useState(false);
+  const [jamListening, setJamListening] = useState(false);
+  const jamRecognitionRef = useRef<InstanceType<SpeechRecognitionConstructor> | null>(null);
+
+  const stopJamControls = useCallback(() => {
+    setJamRunning(false);
+    setJamListening(false);
+    try {
+      jamRecognitionRef.current?.stop();
+    } catch {
+      // ignore stop errors
+    }
+    jamRecognitionRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    if (!jamRunning) return;
+    const timer = window.setInterval(() => {
+      setJamSeconds((prev) => {
+        if (prev <= 1) {
+          stopJamControls();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [jamRunning, stopJamControls]);
+
+  useEffect(() => () => stopJamControls(), [stopJamControls]);
+
   const startGame = useCallback(
-    (gameType: FunGameType, levelOverride: LearningLevel) => {
-      const picked = pickFunChallenges(gameType, levelOverride, 5);
+    (gameType: FunGameType, levelOverride: LearningLevel, randomDaily = false) => {
+      stopJamControls();
+      setJamSeconds(60);
+      const picked =
+        gameType === "daily-jam" && !randomDaily
+          ? [getDailyJamChallenge(levelOverride, getLocalDateKey())]
+          : pickFunChallenges(gameType, levelOverride, gameType === "daily-jam" ? 1 : 5);
       setActiveGame(gameType);
       setSelectedLevel(levelOverride);
       setChallenges(picked);
@@ -95,7 +173,7 @@ function FunTestsContent() {
       setSelectedChips([]);
       setGraded(null);
     },
-    []
+    [stopJamControls]
   );
 
   // Support ?result=<id> (shared scorecard or Dashboard history view) & ?game=<type>&level=<lvl>
@@ -166,8 +244,56 @@ function FunTestsContent() {
     setAnswers((prev) => ({ ...prev, [current.id]: built }));
   };
 
+  const toggleJamMic = (challengeId: string) => {
+    if (jamListening) {
+      stopJamControls();
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionConstructor;
+      webkitSpeechRecognition?: SpeechRecognitionConstructor;
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      alert(
+        "Voice mic works best in Chrome / Edge. You can still start the 60s timer and type your response below!"
+      );
+      setJamRunning(true);
+      return;
+    }
+
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = (ev) => {
+      let chunk = "";
+      for (let i = 0; i < ev.results.length; i += 1) {
+        if (ev.results[i].isFinal) {
+          chunk += `${ev.results[i][0].transcript} `;
+        }
+      }
+      const trimmed = chunk.trim();
+      if (trimmed) {
+        setAnswers((prev) => ({
+          ...prev,
+          [challengeId]: prev[challengeId]
+            ? `${prev[challengeId].trim()} ${trimmed}`
+            : trimmed,
+        }));
+      }
+    };
+    rec.onerror = () => stopJamControls();
+    rec.onend = () => setJamListening(false);
+    jamRecognitionRef.current = rec;
+    rec.start();
+    setJamListening(true);
+    setJamRunning(true);
+  };
+
   const submitRound = async () => {
     if (!activeGame) return;
+    stopJamControls();
     setEvaluating(true);
     try {
       const payload = {
@@ -329,49 +455,126 @@ function FunTestsContent() {
         </div>
       )}
 
-      {/* HUB: 9 Clickable Test Boxes */}
+      {/* HUB: Clickable Test Boxes & Weekly Leaderboard */}
       {!activeGame && !loadingShared && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FUN_GAMES.map((game) => {
-            const count = FUN_TEST_POOL.filter(
-              (c) => c.gameType === game.type && c.level === selectedLevel
-            ).length;
-            return (
-              <button
-                key={game.type}
-                onClick={() => startGame(game.type, selectedLevel)}
-                className="surface-card text-left rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-3xl">{game.icon}</span>
-                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                      <LevelBadge level={selectedLevel} />
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A]/45 text-[#07553B] border border-[#07553B]/20 dark:bg-[#CED46A]/20 dark:text-[#CED46A] dark:border-[#CED46A]/35">
-                        {game.badge}
-                      </span>
+        <div className="space-y-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FUN_GAMES.map((game) => {
+              const count = FUN_TEST_POOL.filter(
+                (c) => c.gameType === game.type && c.level === selectedLevel
+              ).length;
+              return (
+                <button
+                  key={game.type}
+                  onClick={() => startGame(game.type, selectedLevel)}
+                  className="surface-card text-left rounded-2xl p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-3xl">{game.icon}</span>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        <LevelBadge level={selectedLevel} />
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A]/45 text-[#07553B] border border-[#07553B]/20 dark:bg-[#CED46A]/20 dark:text-[#CED46A] dark:border-[#CED46A]/35">
+                          {game.badge}
+                        </span>
+                      </div>
                     </div>
+                    <div>
+                      <h2 className="font-heading text-lg font-bold">
+                        {game.title}
+                      </h2>
+                      {bilingual && (
+                        <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
+                          {game.hindiSubtitle}
+                        </p>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] leading-relaxed">
+                      {game.description}
+                    </p>
                   </div>
+                  <div className="w-full py-2.5 rounded-xl text-center bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold capitalize">
+                    {game.type === "daily-jam"
+                      ? `Start Today's ${selectedLevel} 60s JAM →`
+                      : `Start ${selectedLevel} Test (${count} Qs) →`}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Weekly Top Learners Leaderboard */}
+          {(() => {
+            const combined: LeaderboardRow[] = [
+              ...SAMPLE_LEARNERS,
+              {
+                id: "you",
+                name: student.name || "Learner",
+                city: "Your Profile",
+                xp: student.xpPoints || 0,
+                streak: student.streakDays || 1,
+                level: student.assignedLevel || "beginner",
+                isYou: true,
+              },
+            ].sort((a, b) => b.xp - a.xp);
+            const yourRank = combined.findIndex((r) => r.isYou) + 1;
+
+            return (
+              <div className="surface-card rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-heading text-lg font-bold">
-                      {game.title}
+                    <h2 className="font-heading text-lg font-bold inline-flex items-center gap-2">
+                      <Crown className="w-5 h-5 text-[#07553B] dark:text-[#CED46A]" />
+                      Weekly Top Learners Leaderboard
                     </h2>
                     {bilingual && (
                       <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
-                        {game.hindiSubtitle}
+                        (अधिक Lessons और Fun Tests खेलकर अपनी Rank #1 पर लाएं)
                       </p>
                     )}
                   </div>
-                  <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] leading-relaxed">
-                    {game.description}
-                  </p>
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#CED46A]/45 text-[#07553B] border border-[#07553B]/25 dark:bg-[#CED46A]/20 dark:text-[#CED46A] dark:border-[#CED46A]/35">
+                    Your Rank: #{yourRank} • {student.xpPoints || 0} XP
+                  </span>
                 </div>
-                <div className="w-full py-2.5 rounded-xl text-center bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold capitalize">
-                  Start {selectedLevel} Test ({count} Qs) →
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {combined.map((row, idx) => (
+                    <div
+                      key={row.id}
+                      className={`p-3.5 rounded-xl flex items-center justify-between gap-3 ${
+                        row.isYou
+                          ? "sub-box border-2 border-[#07553B] dark:border-[#CED46A]"
+                          : "nested-box"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-7 h-7 rounded-full bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-extrabold flex items-center justify-center shrink-0">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold truncate">
+                            {row.name} {row.isYou && "(You)"}
+                          </p>
+                          <p className="text-[11px] text-[#3E564D] dark:text-[#9EB5AB] truncate capitalize">
+                            {row.level} • {row.city}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-extrabold text-[#07553B] dark:text-[#CED46A]">
+                          {row.xp} XP
+                        </p>
+                        <p className="text-[11px] text-[#3E564D] dark:text-[#9EB5AB] inline-flex items-center gap-0.5">
+                          <Flame className="w-3 h-3 text-amber-500" /> {row.streak}d
+                        </p>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </button>
+              </div>
             );
-          })}
+          })()}
         </div>
       )}
 
@@ -567,10 +770,58 @@ function FunTestsContent() {
             </div>
           )}
 
+          {/* Daily 60-Sec Speaking Challenge Controls */}
+          {current.gameType === "daily-jam" && (
+            <div className="nested-box rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Clock className="w-5 h-5 text-[#07553B] dark:text-[#CED46A]" />
+                <div>
+                  <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] font-semibold">
+                    60-Sec Countdown
+                  </p>
+                  <p className="font-heading font-extrabold text-xl text-[#07553B] dark:text-[#CED46A]">
+                    00:{String(jamSeconds).padStart(2, "0")}s
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleJamMic(current.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${
+                    jamListening
+                      ? "bg-[#E11D48] text-white"
+                      : "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                  }`}
+                >
+                  {jamListening ? (
+                    <>
+                      <MicOff className="w-4 h-4" /> Stop Mic
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="w-4 h-4" /> Start Speaking + Timer
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopJamControls();
+                    setJamSeconds(60);
+                  }}
+                  className="sub-box px-3 py-2 rounded-xl text-xs font-bold"
+                >
+                  Reset 60s
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Type 3: Free Text Input */}
           {!current.scrambleChips && !current.options && (
             <textarea
-              rows={3}
+              rows={current.gameType === "daily-jam" ? 4 : 3}
               value={answers[current.id] || ""}
               onChange={(e) =>
                 setAnswers((prev) => ({
@@ -578,7 +829,11 @@ function FunTestsContent() {
                   [current.id]: e.target.value,
                 }))
               }
-              placeholder="Write your English answer here..."
+              placeholder={
+                current.gameType === "daily-jam"
+                  ? "Tap 'Start Speaking + Timer' to speak via mic (your words appear here live), or type your 4-5 sentence speech..."
+                  : "Write your English answer here..."
+              }
               className="nested-box w-full p-4 rounded-xl text-sm focus:outline-none focus:border-[#07553B] dark:focus:border-[#CED46A] dark:[color-scheme:dark]"
             />
           )}
@@ -586,10 +841,13 @@ function FunTestsContent() {
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="button"
-              onClick={() => startGame(activeGame, selectedLevel)}
+              onClick={() =>
+                startGame(activeGame, selectedLevel, activeGame === "daily-jam")
+              }
               className="nested-box px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
             >
-              <Shuffle className="w-3.5 h-3.5" /> New Questions
+              <Shuffle className="w-3.5 h-3.5" />{" "}
+              {activeGame === "daily-jam" ? "Random Topic" : "New Questions"}
             </button>
 
             <button
@@ -677,7 +935,9 @@ function FunTestsContent() {
 
             <div className="flex flex-wrap justify-center gap-3 pt-2 border-t border-[#B7C7BC]/50 dark:border-[#1D4D3A]/60">
               <button
-                onClick={() => startGame(activeGame, graded.level)}
+                onClick={() =>
+                  startGame(activeGame, graded.level, activeGame === "daily-jam")
+                }
                 className="px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-sm font-bold inline-flex items-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" /> Play Again (New Questions)

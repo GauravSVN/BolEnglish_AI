@@ -369,4 +369,140 @@ export const LESSONS: LessonItem[] = [
       },
     ],
   },
+  {
+    id: "beg-day-4",
+    level: "beginner",
+    dayNumber: 4,
+    title: "Talking About Yesterday (Past Simple)",
+    durationMinutes: 15,
+    hindiSummary: "Kal jo kaam kiya (went, ate, saw, talked) use aasaan English mein bolna seekhein.",
+    focusSkill: "Past Tense Speaking",
+    grammarTip: "Use V2 ('I went / I watched') for completed past events, and 'I didn't + V1' for negatives.",
+    shadowingLines: [
+      {
+        english: "Yesterday evening, I went to the market with my brother.",
+        hindi: "कल शाम को मैं अपने भाई के साथ बाज़ार गया।",
+        phonetic: "/ˈjestərdeɪ ˈiːvnɪŋ, aɪ went tuː ðə ˈmɑːrkɪt/",
+      },
+      {
+        english: "I didn't watch TV because I practiced English for 15 minutes.",
+        hindi: "मैंने टीवी नहीं देखा क्योंकि मैंने 15 मिनट अंग्रेज़ी का अभ्यास किया।",
+        phonetic: "/aɪ ˈdɪdnt wɑːtʃ tiːˈviː bɪˈkɔːz aɪ ˈpræktɪst/",
+      },
+    ],
+    quiz: [
+      {
+        id: "beg-4-q1",
+        question: 'Complete: "I didn\'t _____ to the party last night."',
+        hindiPrompt: "('Didn't' के साथ सही verb चुनें)",
+        options: ["went", "go", "going"],
+        correctIndex: 1,
+        explanation: "Always use base verb V1 ('go') after 'didn't'.",
+      },
+    ],
+  },
+  {
+    id: "beg-day-5",
+    level: "beginner",
+    dayNumber: 5,
+    title: "Future Plans & Friendly Invitations",
+    durationMinutes: 15,
+    hindiSummary: "Aane wale kal ke plans ('I will...' / 'I am going to...') aur doston ko invite karna seekhein.",
+    focusSkill: "Future Plans",
+    grammarTip: "Use 'I am going to...' for already-decided plans and 'Would you like to...?' for polite invites.",
+    shadowingLines: [
+      {
+        english: "This weekend, I am going to visit my grandparents.",
+        hindi: "इस वीकेंड मैं अपने दादा-दादी से मिलने जाने वाला हूँ।",
+        phonetic: "/ðɪs ˈwiːkend, aɪ æm ˈɡoʊɪŋ tuː ˈvɪzɪt/",
+      },
+      {
+        english: "Would you like to join us for tea tomorrow evening?",
+        hindi: "क्या आप कल शाम हमारे साथ चाय पर जुड़ना पसंद करेंगे?",
+        phonetic: "/wʊd juː laɪk tuː dʒɔɪn ʌs/",
+      },
+    ],
+    quiz: [
+      {
+        id: "beg-5-q1",
+        question: "Which sentence invites a friend politely?",
+        hindiPrompt: "दोस्त को विनम्रता से बुलाने का सही तरीका:",
+        options: [
+          "Come tomorrow tea.",
+          "Would you like to join me for tea tomorrow?",
+          "You coming tea?",
+        ],
+        correctIndex: 1,
+        explanation: "'Would you like to...' is polite and warm.",
+      },
+    ],
+  },
+  {
+    id: "int-day-4",
+    level: "intermediate",
+    dayNumber: 4,
+    title: "Storytelling with Connectors (First, Then, As a Result)",
+    durationMinutes: 15,
+    hindiSummary: "Apni baat ko bina ruke smooth kahani ki tarah jod kar bolna seekhein.",
+    focusSkill: "Fluency & Connectors",
+    grammarTip: "Use sequencing connectors ('At first', 'Eventually', 'As a result') to sound structured.",
+    shadowingLines: [
+      {
+        english: "At first, speaking in meetings felt intimidating; however, daily practice changed that.",
+        hindi: "शुरुआत में मीटिंग में बोलना डरावना लगता था; लेकिन रोज़ के अभ्यास ने इसे बदल दिया।",
+        phonetic: "/æt fɜːrst, ˈspiːkɪŋ ɪn ˈmiːtɪŋz/",
+      },
+      {
+        english: "As a result, I now lead our weekly team updates with confidence.",
+        hindi: "परिणामस्वरूप, अब मैं आत्मविश्वास के साथ हमारे साप्ताहिक टीम अपडेट का नेतृत्व करता हूँ।",
+        phonetic: "/æz ə rɪˈzʌlt, aɪ naʊ liːd/",
+      },
+    ],
+    quiz: [
+      {
+        id: "int-4-q1",
+        question: "Which connector best introduces an outcome or result?",
+        hindiPrompt: "नतीजा बताने के लिए सबसे अच्छा connector कौन सा है?",
+        options: ["On the other hand", "As a result", "By the way"],
+        correctIndex: 1,
+        explanation: "'As a result' clearly connects cause to effect.",
+      },
+    ],
+  },
+  {
+    id: "adv-day-3",
+    level: "advanced",
+    dayNumber: 3,
+    title: "60-Sec Impromptu JAM & Persuasive Framing",
+    durationMinutes: 20,
+    hindiSummary: "Kisi bhi naye topic par 1 minute mein Point-Reason-Example-Conclusion structure se bolna seekhein.",
+    focusSkill: "Impromptu Speaking (JAM)",
+    grammarTip: "Follow PREP: Point → Reason → Example → Point summary to eliminate rambling.",
+    shadowingLines: [
+      {
+        english: "At the end of the day, clarity matters far more than using complicated vocabulary.",
+        hindi: "आख़िरकार, जटिल शब्दों के बजाय स्पष्टता कहीं अधिक मायने रखती है।",
+        phonetic: "/æt ði end əv ðə deɪ, ˈklærəti ˈmætərz/",
+      },
+      {
+        english: "For instance, a concise two-sentence update saves an entire team ten minutes.",
+        hindi: "उदाहरण के लिए, दो वाक्यों का संक्षिप्त अपडेट पूरी टीम के दस मिनट बचाता है।",
+        phonetic: "/fɔːr ˈɪnstəns, ə kənˈsaɪs/",
+      },
+    ],
+    quiz: [
+      {
+        id: "adv-3-q1",
+        question: "What does the PREP framework stand for in impromptu speaking?",
+        hindiPrompt: "PREP ढाँचे का सही क्रम क्या है?",
+        options: [
+          "Pause, Repeat, Exit, Practice",
+          "Point, Reason, Example, Point",
+          "Plan, Read, Edit, Present",
+        ],
+        correctIndex: 1,
+        explanation: "Point → Reason → Example → Point keeps 1-minute speeches crisp.",
+      },
+    ],
+  },
 ];

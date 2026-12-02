@@ -13,6 +13,8 @@ create table if not exists public.profiles (
   streak_count int default 1,
   last_active_date date default current_date,
   xp_points int default 0,
+  profile_json jsonb default '{}'::jsonb,
+  game_history_json jsonb default '[]'::jsonb,
   created_at timestamptz default now()
 );
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { Volume2 } from "lucide-react";
+import { useState } from "react";
+import { Volume2, Search } from "lucide-react";
 import { MistakeFixItem } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
 import { speakEnglish } from "@/lib/speech";
@@ -8,16 +9,36 @@ import { useApp } from "@/context/AppContext";
 
 export function MistakeFixerList({ items }: { items: MistakeFixItem[] }) {
   const { bilingual } = useApp();
+  const [query, setQuery] = useState("");
+
+  const visible = query.trim()
+    ? items.filter(
+        (m) =>
+          m.wrong.toLowerCase().includes(query.toLowerCase()) ||
+          m.natural.toLowerCase().includes(query.toLowerCase())
+      )
+    : items;
 
   return (
     <div className="surface-card rounded-2xl p-6 space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading font-bold text-lg">
-          Common Mistake Fixer (Indian English)
+          Common Mistake Fixer ({visible.length})
         </h3>
+        <div className="relative w-full sm:w-48">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#3E564D] dark:text-[#9EB5AB]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search mistake..."
+            className="nested-box w-full pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none dark:[color-scheme:dark]"
+          />
+        </div>
       </div>
-      <div className="space-y-3 text-sm">
-        {items.map((item) => (
+
+      <div className="space-y-3 text-sm max-h-[540px] overflow-y-auto pr-1">
+        {visible.map((item) => (
           <div key={item.id} className="nested-box p-4 rounded-xl space-y-2">
             <div className="flex items-center justify-between gap-2">
               <LevelBadge level={item.level} />

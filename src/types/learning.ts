@@ -117,7 +117,29 @@ export type FunGameType =
   | "fill-blanks"
   | "situation-reply"
   | "spot-error"
-  | "listen-type";
+  | "listen-type"
+  | "daily-jam";
+
+export interface DialogueLine {
+  speaker: "A" | "B";
+  name: string;
+  english: string;
+  hindi: string;
+}
+
+export interface DialogueScenario {
+  id: string;
+  level: LearningLevel;
+  title: string;
+  setting: string;
+  hindiSummary: string;
+  lines: DialogueLine[];
+  comprehension: {
+    question: string;
+    options: string[];
+    correctIndex: number;
+  };
+}
 
 export interface ScrambleChip {
   word: string;

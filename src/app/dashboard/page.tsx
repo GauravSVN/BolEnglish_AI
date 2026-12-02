@@ -15,9 +15,14 @@ import {
   ChevronUp,
   Play,
   ExternalLink,
+  Award,
+  Download,
+  X,
+  CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { FLASHCARDS } from "@/data/vocabulary";
+import { FLASHCARDS, getLocalDateKey } from "@/data/vocabulary";
 import { LevelBadge } from "@/components/LevelBadge";
 import { speakEnglish } from "@/lib/speech";
 import { UserProfileDetails } from "@/types/learning";
@@ -122,6 +127,121 @@ export default function DashboardPage() {
   const [savedToast, setSavedToast] = useState<string>("");
   const [showAllHistory, setShowAllHistory] = useState(false);
 
+  // Smart SRS revision + Completion Certificate
+  const todayKey = getLocalDateKey();
+  const [revisedTodayIds, setRevisedTodayIds] = useState<string[]>([]);
+  const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`bolenglish_srs_${todayKey}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setRevisedTodayIds(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, [todayKey]);
+
+  const markWordRevised = (cardId: string) => {
+    setRevisedTodayIds((prev) => {
+      const next = prev.includes(cardId)
+        ? prev.filter((id) => id !== cardId)
+        : [...prev, cardId];
+      try {
+        localStorage.setItem(`bolenglish_srs_${todayKey}`, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const generateCertificate = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 800;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background & double border
+    ctx.fillStyle = "#04140E";
+    ctx.fillRect(0, 0, 1200, 800);
+
+    ctx.fillStyle = "#07553B";
+    ctx.fillRect(28, 28, 1144, 744);
+
+    ctx.strokeStyle = "#CED46A";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(46, 46, 1108, 708);
+
+    ctx.strokeStyle = "rgba(206, 212, 106, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(62, 62, 1076, 676);
+
+    ctx.textAlign = "center";
+
+    // Header
+    ctx.fillStyle = "#CED46A";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("BOLENGLISH AI • SPOKEN ENGLISH ACADEMY", 600, 130);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 56px Georgia, serif";
+    ctx.fillText("Certificate of Achievement", 600, 215);
+
+    ctx.fillStyle = "#D4E0D9";
+    ctx.font = "22px sans-serif";
+    ctx.fillText("This certificate is proudly presented to", 600, 285);
+
+    // Learner Name
+    ctx.fillStyle = "#CED46A";
+    ctx.font = "bold 54px Georgia, serif";
+    ctx.fillText(student.name || "Dedicated Learner", 600, 365);
+
+    // Line under name
+    ctx.strokeStyle = "rgba(206, 212, 106, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(320, 390);
+    ctx.lineTo(880, 390);
+    ctx.stroke();
+
+    // Achievement Summary
+    const levelLabel = (student.assignedLevel || "beginner").toUpperCase();
+    ctx.fillStyle = "#F2F7F4";
+    ctx.font = "24px sans-serif";
+    ctx.fillText(
+      `For active Spoken English practice at the ${levelLabel} track`,
+      600,
+      455
+    );
+    ctx.fillStyle = "#D4E0D9";
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillText(
+      `${student.xpPoints || 0} XP Earned  •  ${student.streakDays || 1}-Day Streak  •  ${student.completedLessons.length} Lessons Completed`,
+      600,
+      505
+    );
+
+    // Footer signatures
+    ctx.fillStyle = "#CED46A";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`Issued: ${new Date().toLocaleDateString()}`, 130, 645);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 26px Georgia, serif";
+    ctx.fillText("Gaurav Kumar", 1070, 625);
+    ctx.fillStyle = "#CED46A";
+    ctx.font = "18px sans-serif";
+    ctx.fillText("Founder, BolEnglish AI", 1070, 655);
+
+    setCertPreviewUrl(canvas.toDataURL("image/png"));
+  };
+
   useEffect(() => {
     setNameInput(student.name);
     if (student.profile) {
@@ -204,6 +324,15 @@ export default function DashboardPage() {
   const savedCards = FLASHCARDS.filter((c) =>
     student.savedPhrases.includes(c.id)
   );
+  const dueTodayCards =
+    savedCards.length <= 3
+      ? savedCards
+      : Array.from({ length: 3 }, (_, offset) => {
+          const seed = todayKey
+            .split("")
+            .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+          return savedCards[(seed + offset) % savedCards.length];
+        });
   const doneCount = Object.values(student.dailyChecklist).filter(Boolean).length;
   const targetMin = student.profile?.dailyMinutesGoal || 15;
   const displayAvatar = avatarUrl || student.profile?.avatarUrl;
@@ -706,7 +835,16 @@ export default function DashboardPage() {
         {/* Saved Phrases & Badges */}
         <div className="md:col-span-5 space-y-6">
           <div className="surface-card rounded-2xl p-6 space-y-3">
-            <h2 className="font-heading font-bold text-base">Earned Badges</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-heading font-bold text-base">Earned Badges</h2>
+              <button
+                type="button"
+                onClick={generateCertificate}
+                className="px-3 py-1.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Award className="w-3.5 h-3.5" /> Certificate
+              </button>
+            </div>
             <div className="flex flex-wrap gap-2 text-xs font-bold">
               <span className="px-3 py-1.5 rounded-xl bg-[#07553B]/10 border border-[#07553B]/25 dark:bg-[#07553B] dark:border-[#CED46A]/30 text-[#07553B] dark:text-[#CED46A]">
                 🎙️ First AI Session
@@ -744,7 +882,60 @@ export default function DashboardPage() {
                 No saved phrases yet — tap &ldquo;Save&rdquo; on any flashcard!
               </p>
             ) : (
-              <ul className="space-y-2 text-sm">
+              <div className="space-y-4">
+                {/* Smart Spaced Repetition: Due Today */}
+                <div className="sub-box p-3.5 rounded-xl space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#07553B] dark:text-[#CED46A] inline-flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Today&apos;s Words to Revise ({dueTodayCards.filter((c) => revisedTodayIds.includes(c.id)).length}/{dueTodayCards.length})
+                    </p>
+                    <span className="text-[10px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+                      Smart SRS
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {dueTodayCards.map((card) => {
+                      const done = revisedTodayIds.includes(card.id);
+                      return (
+                        <div
+                          key={`srs-${card.id}`}
+                          className="nested-box px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className={`font-semibold truncate ${done ? "line-through opacity-60" : ""}`}>
+                              {card.phrase}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => speakEnglish(card.phrase, 0.95)}
+                              className="text-[#07553B] dark:text-[#CED46A] font-bold"
+                              title="Listen"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => markWordRevised(card.id)}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold ${
+                                done
+                                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                                  : "sub-box text-[#07553B] dark:text-[#CED46A]"
+                              }`}
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              {done ? "Revised" : "Revise"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <ul className="space-y-2 text-sm">
                 {savedCards.map((card) => (
                   <li
                     key={card.id}
@@ -775,11 +966,61 @@ export default function DashboardPage() {
                     </div>
                   </li>
                 ))}
-              </ul>
+                </ul>
+              </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Certificate Download Modal */}
+      {certPreviewUrl && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setCertPreviewUrl(null)}
+        >
+          <div
+            className="surface-card rounded-2xl p-5 max-w-2xl w-full space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-heading font-bold text-base inline-flex items-center gap-2">
+                <Award className="w-5 h-5 text-[#07553B] dark:text-[#CED46A]" />
+                Your BolEnglish AI Certificate
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCertPreviewUrl(null)}
+                className="p-1.5 rounded-lg nested-box"
+                aria-label="Close certificate preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={certPreviewUrl}
+              alt="BolEnglish AI Completion Certificate"
+              className="w-full rounded-xl border border-[#B7C7BC] dark:border-[#1D4D3A]"
+            />
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCertPreviewUrl(null)}
+                className="nested-box px-4 py-2 rounded-xl text-xs font-bold"
+              >
+                Close
+              </button>
+              <a
+                href={certPreviewUrl}
+                download={`BolEnglish-Certificate-${(student.name || "learner").replace(/\s+/g, "-")}.png`}
+                className="px-4 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Download className="w-4 h-4" /> Download PNG Certificate
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -95,6 +95,15 @@ export const FUN_GAMES: FunGameMeta[] = [
     description:
       "Listen to a natural spoken sentence (0.75x or 1.0x) and type what you hear for AI marks.",
   },
+  {
+    type: "daily-jam",
+    title: "Daily 60-Sec Speaking Challenge",
+    hindiSubtitle: "(60 सेकंड का डेली स्पीकिंग चैलेंज)",
+    badge: "60s Mic + AI",
+    icon: "⏱️",
+    description:
+      "Speak continuously for 60 seconds on today's real-life topic using your mic and get AI fluency marks.",
+  },
 ];
 
 export const FUN_TEST_POOL: FunTestChallenge[] = [
@@ -1575,7 +1584,158 @@ export const FUN_TEST_POOL: FunTestChallenge[] = [
     expectedAnswer: "Please keep me posted once the client reviews the proposal.",
     explanation: "Notice 'keep me posted' and 'proposal'.",
   },
+  // =========================================================
+  // 10. DAILY 60-SEC SPEAKING CHALLENGE (5 Beginner, 5 Intermediate, 5 Advanced)
+  // =========================================================
+  {
+    id: "jam-b1",
+    gameType: "daily-jam",
+    level: "beginner",
+    prompt: "Speak for 60 seconds: Describe your daily morning routine in simple English.",
+    hindiHint: "(सुबह उठने से लेकर नाश्ते और काम/पढ़ाई तक 4-5 आसान वाक्य बोलें)",
+    expectedAnswer: "I wake up at 6 AM every morning. Then I brush my teeth and wash my face. After a cup of tea, I get ready for work and leave home around 9 AM.",
+    explanation: "Use simple present tense ('I wake up', 'I eat', 'I go') for daily habits.",
+  },
+  {
+    id: "jam-b2",
+    gameType: "daily-jam",
+    level: "beginner",
+    prompt: "Speak for 60 seconds: Introduce yourself and your hometown.",
+    hindiHint: "(अपना नाम, शहर, और अपनी पसंद की 2 बातें बताएं)",
+    expectedAnswer: "Hello everyone, my name is Rahul and I am from Lucknow. I enjoy learning new skills and spending time with my family on weekends.",
+    explanation: "Keep sentences short and clear with 'I am from...' and 'I enjoy...'.",
+  },
+  {
+    id: "jam-b3",
+    gameType: "daily-jam",
+    level: "beginner",
+    prompt: "Speak for 60 seconds: Talk about your favourite street food or home-cooked meal.",
+    hindiHint: "(अपने पसंदीदा खाने का नाम, स्वाद, और वह कब खाना अच्छा लगता है बताएं)",
+    expectedAnswer: "My favourite dish is masala dosa. It is crispy and tastes delicious with coconut chutney. I usually eat it with my friends on Sunday mornings.",
+    explanation: "Describe taste and frequency using simple adjectives like crispy, spicy, and usually.",
+  },
+  {
+    id: "jam-b4",
+    gameType: "daily-jam",
+    level: "beginner",
+    prompt: "Speak for 60 seconds: What do you usually do on a relaxing Sunday?",
+    hindiHint: "(रविवार को आप क्या-क्या करते हैं, छोटे वाक्यों में बोलें)",
+    expectedAnswer: "On Sundays I wake up a little late and relax at home. I help my family, listen to music, and watch a good movie in the evening.",
+    explanation: "Remember to say 'On Sundays' instead of 'In Sunday'.",
+  },
+  {
+    id: "jam-b5",
+    gameType: "daily-jam",
+    level: "beginner",
+    prompt: "Speak for 60 seconds: Why do you want to speak English confidently?",
+    hindiHint: "(आप English बोलना क्यों सीख रहे हैं, 3-4 कारण बताएं)",
+    expectedAnswer: "I want to speak English confidently for better career opportunities. It also helps me talk comfortably with new people and travel without hesitation.",
+    explanation: "Use 'I want to...' and 'It helps me...' to sound natural.",
+  },
+  {
+    id: "jam-i1",
+    gameType: "daily-jam",
+    level: "intermediate",
+    prompt: "Speak for 60 seconds: Describe a skill or hobby you want to master this year and why.",
+    hindiHint: "(कोई नया कौशल या शौक जिसे आप इस साल सीखना चाहते हैं और उसका कारण)",
+    expectedAnswer: "This year I want to become a confident public speaker. Practising for twenty minutes a day helps me organize my thoughts clearly during office meetings.",
+    explanation: "Connect your goal with a concrete action using 'helps me...' or 'so that...'.",
+  },
+  {
+    id: "jam-i2",
+    gameType: "daily-jam",
+    level: "intermediate",
+    prompt: "Speak for 60 seconds: Explain how you handle a busy or stressful workday.",
+    hindiHint: "(काम के दबाव वाले दिन को आप कैसे संभालते हैं)",
+    expectedAnswer: "When work gets hectic, I first list my top three priorities. Taking a short five-minute walk helps me stay calm, focused, and productive throughout the afternoon.",
+    explanation: "Use connectors like 'First', 'Meanwhile', and 'That helps me' for smooth flow.",
+  },
+  {
+    id: "jam-i3",
+    gameType: "daily-jam",
+    level: "intermediate",
+    prompt: "Speak for 60 seconds: Compare working from home vs working from an office.",
+    hindiHint: "(घर से काम और ऑफिस से काम के फायदे-नुकसान बताएं)",
+    expectedAnswer: "Working from home saves commuting time and offers flexibility. However, working in an office makes teamwork and quick discussions much easier.",
+    explanation: "Contrast ideas smoothly with 'However' or 'On the other hand'.",
+  },
+  {
+    id: "jam-i4",
+    gameType: "daily-jam",
+    level: "intermediate",
+    prompt: "Speak for 60 seconds: Tell a short story about a memorable trip or train journey.",
+    hindiHint: "(अपनी किसी यादगार यात्रा का छोटा अनुभव बताएं)",
+    expectedAnswer: "Last winter I travelled to Jaipur with my cousins by train. We shared homemade snacks, watched the sunrise from the window, and explored historic forts together.",
+    explanation: "Stick consistently to past tense ('travelled', 'shared', 'explored').",
+  },
+  {
+    id: "jam-i5",
+    gameType: "daily-jam",
+    level: "intermediate",
+    prompt: "Speak for 60 seconds: Give practical advice to a friend who feels nervous before an interview.",
+    hindiHint: "(इंटरव्यू से घबराए दोस्त को 3 व्यावहारिक सलाह दें)",
+    expectedAnswer: "I would tell my friend to prepare three real examples from past work. Taking a deep breath and speaking slowly makes every answer sound calm and assured.",
+    explanation: "Phrases like 'I would suggest...' and 'It really helps to...' sound supportive.",
+  },
+  {
+    id: "jam-a1",
+    gameType: "daily-jam",
+    level: "advanced",
+    prompt: "Speak for 60 seconds: Should AI tools assist daily workplace decisions? Present a balanced view.",
+    hindiHint: "(कार्यस्थल में AI के लाभ और सावधानियों पर संतुलित विचार रखें)",
+    expectedAnswer: "AI tools dramatically accelerate research and routine drafting. That said, human judgment remains essential for ethics, nuance, and accountable decision-making.",
+    explanation: "Balance both sides using executive transitions like 'That said' or 'Ultimately'.",
+  },
+  {
+    id: "jam-a2",
+    gameType: "daily-jam",
+    level: "advanced",
+    prompt: "Speak for 60 seconds: Pitch an improvement idea to your manager cleanly in under one minute.",
+    hindiHint: "(अपने मैनेजर को किसी काम को बेहतर बनाने का आइडिया कम शब्दों में समझाएं)",
+    expectedAnswer: "To streamline our weekly client updates, we can adopt a two-minute standardized summary template. This cuts follow-up confusion while keeping every stakeholder aligned.",
+    explanation: "Lead with the outcome ('To streamline...'), then state the impact.",
+  },
+  {
+    id: "jam-a3",
+    gameType: "daily-jam",
+    level: "advanced",
+    prompt: "Speak for 60 seconds: Why is active listening just as important as fluent speaking?",
+    hindiHint: "(बोलने के साथ-साथ ध्यान से सुनना क्यों ज़रूरी है, गहराई से बोलें)",
+    expectedAnswer: "Fluency creates clarity, but active listening builds real trust. When people feel genuinely heard, negotiations move faster and misunderstandings disappear before they escalate.",
+    explanation: "Contrast two strong clauses clearly and pause naturally after commas.",
+  },
+  {
+    id: "jam-a4",
+    gameType: "daily-jam",
+    level: "advanced",
+    prompt: "Speak for 60 seconds: Reflect on a mistake or setback that taught you a lasting lesson.",
+    hindiHint: "(किसी पुरानी गलती या चुनौती से मिली सीख को पेशेवर अंदाज़ में बताएं)",
+    expectedAnswer: "Earlier in my career, I hesitated to ask clarifying questions due to fear of sounding inexperienced. I soon learned that upfront clarity saves weeks of rework later.",
+    explanation: "Structure reflections into Context -> Turning Point -> Key Takeaway.",
+  },
+  {
+    id: "jam-a5",
+    gameType: "daily-jam",
+    level: "advanced",
+    prompt: "Speak for 60 seconds: How can small consistent habits outperform occasional bursts of motivation?",
+    hindiHint: "(रोज़ की छोटी आदतें अचानक जोश से बेहतर क्यों होती हैं)",
+    expectedAnswer: "Motivation fluctuates daily, whereas small systems compound quietly over time. Practising five real sentences every evening builds effortless confidence far faster than cramming.",
+    explanation: "Strong verbs like 'compound', 'fluctuates', and 'outperform' elevate executive speech.",
+  },
 ];
+
+export function getDailyJamChallenge(
+  level: LearningLevel,
+  dateKey: string
+): FunTestChallenge {
+  const pool = FUN_TEST_POOL.filter(
+    (item) => item.gameType === "daily-jam" && item.level === level
+  );
+  const seed = dateKey
+    .split("")
+    .reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return pool[seed % pool.length] || pool[0];
+}
 
 export function pickFunChallenges(
   gameType: FunGameType,

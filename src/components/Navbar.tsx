@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Sun, Flame, User, Menu, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { AppGuideModal } from "@/components/AppGuideModal";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", mobileIcon: "🏠", mobileLabel: "Home" },
@@ -29,6 +30,7 @@ export function Navbar() {
   const { theme, toggleTheme, bilingual, toggleBilingual, student, userEmail } =
     useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -82,6 +84,15 @@ export function Navbar() {
                 }`}
               />
               <span>{bilingual ? "EN + हिंदी" : "EN"}</span>
+            </button>
+
+            <button
+              onClick={() => setGuideOpen(true)}
+              title="How to use this app"
+              aria-label="App Guide"
+              className="w-9 h-9 rounded-full border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#CED46A]/45 dark:bg-[#0B261C] text-[#07553B] dark:text-[#CED46A] font-heading font-extrabold text-sm flex items-center justify-center hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors shrink-0"
+            >
+              !
             </button>
 
             <button
@@ -171,6 +182,8 @@ export function Navbar() {
           </Link>
         ))}
       </nav>
+
+      <AppGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </>
   );
 }

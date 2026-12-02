@@ -30,7 +30,10 @@ function normalize(text: string): string {
     .trim();
 }
 
-function fallbackEvaluate(items: SubmissionItem[]): {
+function fallbackEvaluate(
+  items: SubmissionItem[],
+  gameType?: FunGameType
+): {
   results: FunTestEvaluatedItem[];
   overallFeedback: string;
   provider: string;
@@ -50,6 +53,25 @@ function fallbackEvaluate(items: SubmissionItem[]): {
         correctAnswer: item.expectedAnswer,
         mistakeExplanation: "No answer was entered for this question.",
         hindiTip: "Agli baar chhota sa bhi jawab likhne ki koshish zaroor karein!",
+      };
+    }
+
+    if (gameType === "daily-jam") {
+      const wordCount = uNorm.split(" ").filter(Boolean).length;
+      const marks = wordCount >= 22 ? 9 : wordCount >= 14 ? 8 : wordCount >= 8 ? 6 : 4;
+      return {
+        id: item.id,
+        prompt: item.prompt,
+        userAnswer: item.userAnswer,
+        isCorrect: marks >= 7,
+        marksAwarded: marks,
+        maxMarks: 10,
+        correctAnswer: item.expectedAnswer,
+        mistakeExplanation:
+          wordCount >= 14
+            ? `Great 60-second fluency! You delivered ${wordCount} words smoothly.`
+            : `Good start (${wordCount} words). Try expanding with 2-3 more supporting sentences.`,
+        hindiTip: item.explanation,
       };
     }
 
@@ -124,7 +146,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No items provided." }, { status: 400 });
     }
 
-    const fallback = fallbackEvaluate(items);
+    const fallback = fallbackEvaluate(items, body.gameType);
 
     const promptText = `You are BolEnglish AI Test Grader for Indian Spoken English learners.
 Game Type: ${body.gameType}.
