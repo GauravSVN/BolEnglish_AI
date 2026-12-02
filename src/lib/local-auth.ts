@@ -21,6 +21,16 @@ const SESSION_SECRET =
 
 export const SESSION_COOKIE_NAME = "bolenglish_session";
 
+export function getSessionCookieOptions(maxAge = 60 * 60 * 24 * 30) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge,
+  };
+}
+
 export function createInitialStudentState(name: string): StudentState {
   return {
     name,
@@ -80,9 +90,13 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, keyBuf);
 }
 
-export function signSessionToken(userId: string, email: string): string {
+export function signSessionToken(
+  userId: string,
+  email: string,
+  name = "Learner"
+): string {
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, email, iat: Date.now() })
+    JSON.stringify({ uid: userId, email, name, iat: Date.now() })
   ).toString("base64url");
   const sig = crypto
     .createHmac("sha256", SESSION_SECRET)
@@ -93,7 +107,7 @@ export function signSessionToken(userId: string, email: string): string {
 
 export function verifySessionToken(
   token: string | undefined
-): { uid: string; email: string } | null {
+): { uid: string; email: string; name: string } | null {
   if (!token || !token.includes(".")) return null;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return null;
@@ -110,7 +124,11 @@ export function verifySessionToken(
       Buffer.from(payload, "base64url").toString("utf8")
     );
     if (parsed?.uid && parsed?.email) {
-      return { uid: String(parsed.uid), email: String(parsed.email) };
+      return {
+        uid: String(parsed.uid),
+        email: String(parsed.email),
+        name: String(parsed.name || String(parsed.email).split("@")[0] || "Learner"),
+      };
     }
     return null;
   } catch {

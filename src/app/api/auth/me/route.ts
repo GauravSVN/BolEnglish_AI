@@ -1,5 +1,8 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
+  getSessionCookieOptions,
+  hashPassword,
   readUsers,
   SESSION_COOKIE_NAME,
   verifySessionToken,
@@ -15,9 +18,13 @@ export async function GET(req: NextRequest) {
   }
 
   const users = readUsers();
-  const user = users.find((u) => u.id === session.uid);
+  const user = users.find((u) => u.id === session.uid || u.email === session.email);
   if (!user) {
-    return NextResponse.json({ user: null, studentState: null });
+    // Reconstruct authenticated identity from verified HMAC token across serverless instances
+    return NextResponse.json({
+      user: { id: session.uid, name: session.name, email: session.email },
+      studentState: null,
+    });
   }
 
   return NextResponse.json({
@@ -40,25 +47,38 @@ export async function POST(req: NextRequest) {
     }
 
     const users = readUsers();
-    const idx = users.findIndex((u) => u.id === session.uid);
-    if (idx === -1) {
-      return NextResponse.json({ ok: false }, { status: 404 });
-    }
-
+    const idx = users.findIndex((u) => u.id === session.uid || u.email === session.email);
     const nextName =
       typeof body.studentState.name === "string" &&
       body.studentState.name.trim()
         ? body.studentState.name.trim()
-        : users[idx].name;
+        : idx !== -1
+        ? users[idx].name
+        : session.name;
 
-    users[idx] = {
-      ...users[idx],
-      name: nextName,
-      studentState: {
-        ...body.studentState,
+    if (idx === -1) {
+      users.push({
+        id: session.uid,
         name: nextName,
-      },
-    };
+        email: session.email,
+        passwordHash: hashPassword(crypto.randomBytes(32).toString("hex")),
+        studentState: {
+          ...body.studentState,
+          name: nextName,
+        },
+        createdAt: new Date().toISOString(),
+      });
+    } else {
+      users[idx] = {
+        ...users[idx],
+        name: nextName,
+        studentState: {
+          ...body.studentState,
+          name: nextName,
+        },
+      };
+    }
+
     writeUsers(users);
     return NextResponse.json({ ok: true });
   } catch {
@@ -68,11 +88,6 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
+  res.cookies.set(SESSION_COOKIE_NAME, "", getSessionCookieOptions(0));
   return res;
 }

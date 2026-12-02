@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  getSessionCookieOptions,
   readUsers,
   SESSION_COOKIE_NAME,
   signSessionToken,
@@ -28,17 +29,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const token = signSessionToken(user.id, user.email);
+    const token = signSessionToken(user.id, user.email, user.name);
     const res = NextResponse.json({
       user: { id: user.id, name: user.name, email: user.email },
       studentState: user.studentState,
     });
-    res.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30,
-    });
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
     return res;
   } catch {
     return NextResponse.json(

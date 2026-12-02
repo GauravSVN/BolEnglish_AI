@@ -123,14 +123,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (data.user?.email && data.studentState) {
+        if (data.user?.email) {
           setUserEmail(data.user.email);
-          const merged = { ...DEFAULT_STATE, ...data.studentState };
-          setStudent(merged);
-          localStorage.setItem(
-            getStorageKey(data.user.email),
-            JSON.stringify(merged)
-          );
+          if (data.studentState) {
+            const merged = { ...DEFAULT_STATE, ...data.studentState };
+            setStudent(merged);
+            localStorage.setItem(
+              getStorageKey(data.user.email),
+              JSON.stringify(merged)
+            );
+          } else {
+            const cached = localStorage.getItem(getStorageKey(data.user.email));
+            if (cached) {
+              try {
+                setStudent({ ...DEFAULT_STATE, ...JSON.parse(cached) });
+                return;
+              } catch {
+                // fallback to name from verified session
+              }
+            }
+            setStudent({
+              ...DEFAULT_STATE,
+              name: data.user.name || data.user.email.split("@")[0] || "Learner",
+            });
+          }
           return;
         }
       }

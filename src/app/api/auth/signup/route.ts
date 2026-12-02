@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   createInitialStudentState,
+  getSessionCookieOptions,
   hashPassword,
   readUsers,
   SESSION_COOKIE_NAME,
@@ -51,17 +52,12 @@ export async function POST(req: NextRequest) {
     users.push(newUser);
     writeUsers(users);
 
-    const token = signSessionToken(id, email);
+    const token = signSessionToken(id, email, fullName);
     const res = NextResponse.json({
       user: { id, name: fullName, email },
       studentState,
     });
-    res.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30,
-    });
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
     return res;
   } catch {
     return NextResponse.json(
