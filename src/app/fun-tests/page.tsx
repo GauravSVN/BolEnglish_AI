@@ -857,15 +857,15 @@ function FunTestsContent() {
             />
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex flex-nowrap items-center justify-between gap-2 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={() =>
                 startGame(activeGame, selectedLevel, activeGame === "daily-jam")
               }
-              className="nested-box px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+              className="nested-box px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <Shuffle className="w-3.5 h-3.5" />{" "}
+              <Shuffle className="w-3.5 h-3.5 shrink-0" />{" "}
               {activeGame === "daily-jam" ? "Random Topic" : "New Questions"}
             </button>
 
@@ -873,13 +873,20 @@ function FunTestsContent() {
               type="button"
               disabled={evaluating}
               onClick={goNext}
-              className="px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-sm font-bold disabled:opacity-60"
+              className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs sm:text-sm font-bold disabled:opacity-60 whitespace-nowrap shrink-0"
             >
-              {evaluating
-                ? "AI Checking & Grading..."
-                : step + 1 < challenges.length
-                ? "Next Question →"
-                : "Submit & Get AI Marks + Grade →"}
+              {evaluating ? (
+                "AI Checking..."
+              ) : step + 1 < challenges.length ? (
+                "Next Question →"
+              ) : (
+                <>
+                  <span className="sm:hidden">Submit &amp; Grade →</span>
+                  <span className="hidden sm:inline">
+                    Submit &amp; Get AI Marks + Grade →
+                  </span>
+                </>
+              )}
             </button>
           </div>
         </div>
