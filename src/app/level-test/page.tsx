@@ -91,7 +91,9 @@ export default function LevelTestPage() {
               Your Fluency Score: {score} / {maxScore} ({Math.round((score / maxScore) * 100)}%)
             </p>
             <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-              {LEVEL_METADATA[resultLevel].problemSolved}
+              {bilingual
+                ? LEVEL_METADATA[resultLevel].hindiProblemSolved
+                : LEVEL_METADATA[resultLevel].problemSolved}
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
@@ -133,7 +135,7 @@ export default function LevelTestPage() {
                   onClick={() => handleAnswer(opt.points)}
                   className="nested-box w-full text-left p-4 rounded-xl hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all text-sm font-medium"
                 >
-                  {opt.text}
+                  {!bilingual && opt.englishText ? opt.englishText : opt.text}
                 </button>
               ))}
             </div>

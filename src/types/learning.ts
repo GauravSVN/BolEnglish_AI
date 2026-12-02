@@ -56,6 +56,7 @@ export interface LevelTestQuestion {
   hindi: string;
   options: {
     text: string;
+    englishText?: string;
     points: number;
   }[];
 }

@@ -26,9 +26,21 @@ export const LEVEL_TEST_QUESTIONS: LevelTestQuestion[] = [
     question: "How comfortable are you speaking English for 5 minutes?",
     hindi: "5 मिनट लगातार English बोलने में आप कितने comfortable हैं?",
     options: [
-      { text: "Words aate hain par sentence nahi banta", points: 1 },
-      { text: "Samajh aata hai par bolte waqt atak jaata hoon", points: 2 },
-      { text: "Fluent hoon, ab executive polish aur tone chahiye", points: 3 },
+      {
+        text: "Words aate hain par sentence nahi banta",
+        englishText: "I know words, but struggle to form complete sentences",
+        points: 1,
+      },
+      {
+        text: "Samajh aata hai par bolte waqt atak jaata hoon",
+        englishText: "I understand English well, but hesitate when speaking",
+        points: 2,
+      },
+      {
+        text: "Fluent hoon, ab executive polish aur tone chahiye",
+        englishText: "I speak fluently and want executive polish and clarity",
+        points: 3,
+      },
     ],
   },
   {

@@ -162,10 +162,10 @@ export default function HomePage() {
                   <LevelBadge level={lvl} />
                   <h3 className="font-heading text-xl font-bold">{meta.title}</h3>
                   <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-                    {meta.subtitle}
+                    {bilingual ? meta.hindiSubtitle : meta.subtitle}
                   </p>
                   <ul className="text-sm space-y-2 pt-2 text-[#1E3A2F] dark:text-[#DCE6E1]">
-                    {meta.highlights.map((h, i) => (
+                    {(bilingual ? meta.hindiHighlights : meta.highlights).map((h, i) => (
                       <li key={i}>• {h}</li>
                     ))}
                   </ul>

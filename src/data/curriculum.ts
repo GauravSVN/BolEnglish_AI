@@ -5,16 +5,27 @@ export const LEVEL_METADATA: Record<
   {
     title: string;
     subtitle: string;
+    hindiSubtitle: string;
     problemSolved: string;
+    hindiProblemSolved: string;
     highlights: string[];
+    hindiHighlights: string[];
     badgeLabel: string;
   }
 > = {
   beginner: {
     title: "Zero to Basic Speaking",
-    subtitle: "Words dimaag mein aate hain par sentence nahi banta; bolne mein jhijhak lagti hai.",
-    problemSolved: "Daily-use sentences, speaking tenses, phonics aur Hindi-to-English bridge.",
+    subtitle: "Words come to mind, yet forming sentences feels difficult and hesitant.",
+    hindiSubtitle: "Words dimaag mein aate hain par sentence nahi banta; bolne mein jhijhak lagti hai.",
+    problemSolved: "Daily-use sentences, spoken tenses, phonics, and step-by-step sentence building.",
+    hindiProblemSolved: "Daily-use sentences, speaking tenses, phonics aur Hindi-to-English bridge.",
     highlights: [
+      "Daily-use survival phrases (Intro, greetings, routine, shopping)",
+      "Speaking-focused basic tenses (is/am/are, do/does, did, will)",
+      "Think directly in natural sentence blocks without word-by-word translation",
+      "Slow 0.75x Listen & Repeat (Shadowing) + Phonics",
+    ],
+    hindiHighlights: [
       "Daily-use survival phrases (Intro, greetings, routine, shopping)",
       "Speaking-focused basic tenses (is/am/are, do/does, did, will)",
       "Hindi-to-English bridge taaki word-by-word translation ruke",
@@ -24,9 +35,17 @@ export const LEVEL_METADATA: Record<
   },
   intermediate: {
     title: "Fluency & Real Roleplays",
-    subtitle: "Samajh sab aata hai, par bolte waqt atak jaate hain ya interview mein nervous hote hain.",
-    problemSolved: "Real-life roleplays, common mistake fixer, connectors & timed speaking.",
+    subtitle: "You understand most English, yet freeze mid-sentence or feel nervous in interviews.",
+    hindiSubtitle: "Samajh sab aata hai, par bolte waqt atak jaate hain ya interview mein nervous hote hain.",
+    problemSolved: "Real-life roleplays, common mistake fixer, connectors, and timed speaking.",
+    hindiProblemSolved: "Real-life roleplays, common mistake fixer, connectors & timed speaking.",
     highlights: [
+      "Real-life roleplays (Job interviews, office meetings, phone calls)",
+      "Common Mistake Fixer (Indian-English & preposition errors)",
+      "Phrasal verbs, idioms & connectors (Actually, In my opinion)",
+      "30–60s Timed Speaking Prompts + Self-Recording Playback",
+    ],
+    hindiHighlights: [
       "Real-life roleplays (Job interviews, office meetings, phone calls)",
       "Common Mistake Fixer (Indian-English & preposition errors)",
       "Phrasal verbs, idioms & connectors (Actually, In my opinion)",
@@ -36,9 +55,17 @@ export const LEVEL_METADATA: Record<
   },
   advanced: {
     title: "Executive Polish & Impact",
-    subtitle: "Fluent hain, par meetings, presentations aur debates mein commanding tone chahiye.",
-    problemSolved: "Business English, negotiation, JAM debates, tone control & filler reduction.",
+    subtitle: "Already fluent, now aiming for commanding clarity in meetings, pitches, and debates.",
+    hindiSubtitle: "Fluent hain, par meetings, presentations aur debates mein commanding tone chahiye.",
+    problemSolved: "Business English, negotiation, JAM debates, tone control, and filler reduction.",
+    hindiProblemSolved: "Business English, negotiation, JAM debates, tone control & filler reduction.",
     highlights: [
+      "Business & executive English (Negotiation, pitching, leadership)",
+      "Impromptu Speaking (JAM) & structured debates",
+      "Tone, intonation, pacing & filler-word reduction",
+      "Storytelling frameworks & advanced collocations",
+    ],
+    hindiHighlights: [
       "Business & executive English (Negotiation, pitching, leadership)",
       "Impromptu Speaking (JAM) & structured debates",
       "Tone, intonation, pacing & filler-word reduction",

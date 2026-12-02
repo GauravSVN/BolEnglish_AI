@@ -55,7 +55,7 @@ export default function CoursesHubPage() {
                 </div>
                 <h2 className="font-heading text-xl font-bold">{meta.title}</h2>
                 <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-                  {meta.subtitle}
+                  {bilingual ? meta.hindiSubtitle : meta.subtitle}
                 </p>
                 <div className="space-y-2 pt-2">
                   {trackLessons.map((lesson) => (
