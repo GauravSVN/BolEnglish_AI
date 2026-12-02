@@ -67,10 +67,10 @@ const SCENARIOS: Record<
       "I appreciate the urgency; however, if we move the deadline up, we should prioritize core features first.",
   },
   jam: {
-    label: "60-Sec Timed JAM",
+    label: "Freestyle / Timed JAM",
     level: "intermediate",
     opener:
-      'Your 60-second topic is: "Is AI helpful for students?" Tap the mic and speak freely!',
+      'Your speaking topic is: "Is AI helpful for students?" Choose your desired practice time above, tap the mic, and speak freely!',
     sampleReply:
       "In my opinion, AI helps students practice speaking without hesitation every day.",
   },
@@ -150,8 +150,10 @@ export default function PracticeLabPage() {
   const [isListening, setIsListening] = useState(false);
   const [micStatus, setMicStatus] = useState<string>("");
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [practiceLimitSec, setPracticeLimitSec] = useState<number | null>(null);
   const [jamSeconds, setJamSeconds] = useState(0);
   const [jamRunning, setJamRunning] = useState(false);
+  const [timeGoalReached, setTimeGoalReached] = useState(false);
 
   // Hands-Free Voice Call Mode
   const [callActive, setCallActive] = useState(false);
@@ -175,15 +177,17 @@ export default function PracticeLabPage() {
     if (!jamRunning) return;
     const timer = setInterval(() => {
       setJamSeconds((s) => {
-        if (s >= 60) {
+        const next = s + 1;
+        if (practiceLimitSec !== null && next >= practiceLimitSec) {
           setJamRunning(false);
-          return 60;
+          setTimeGoalReached(true);
+          return practiceLimitSec;
         }
-        return s + 1;
+        return next;
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [jamRunning]);
+  }, [jamRunning, practiceLimitSec]);
 
   useEffect(() => {
     if (streamRef.current) {
@@ -197,12 +201,32 @@ export default function PracticeLabPage() {
     setLevel(sc.level);
     setMessages([{ role: "assistant", content: sc.opener }]);
     setJamSeconds(0);
+    setTimeGoalReached(false);
     setJamRunning(key === "jam");
+  };
+
+  const handleDurationChange = (val: string) => {
+    if (val === "unlimited") {
+      setPracticeLimitSec(null);
+      setTimeGoalReached(false);
+      return;
+    }
+    const sec = Number(val) || 300;
+    setPracticeLimitSec(sec);
+    setTimeGoalReached(false);
+    if (jamSeconds >= sec) {
+      setJamSeconds(0);
+    }
+    setJamRunning(true);
   };
 
   const sendToCoach = async (text: string, autoListenAfter = false) => {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
+
+    if (!jamRunning && !timeGoalReached) {
+      setJamRunning(true);
+    }
 
     const fillerCount = countFillerWords(trimmed);
     const updated: ChatTurn[] = [...messages, { role: "user", content: trimmed }];
@@ -270,6 +294,9 @@ export default function PracticeLabPage() {
 
   const startVoiceCapture = async (autoSubmitOnEnd = false, forPronunciation = false) => {
     setMicStatus("");
+    if (!jamRunning && !timeGoalReached) {
+      setJamRunning(true);
+    }
     if (typeof window === "undefined") return;
 
     if (!forPronunciation && !autoSubmitOnEnd) {
@@ -436,8 +463,16 @@ export default function PracticeLabPage() {
       ? Math.round((clearWordCount / drillWords.length) * 100)
       : 0;
 
+  const formatMMSS = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
   const formatClock = (sec: number) =>
-    `00:${String(sec).padStart(2, "0")} / 01:00`;
+    practiceLimitSec === null
+      ? `${formatMMSS(sec)} / ∞`
+      : `${formatMMSS(sec)} / ${formatMMSS(practiceLimitSec)}`;
 
   return (
     <div className="space-y-6">
@@ -474,6 +509,21 @@ export default function PracticeLabPage() {
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
+          </select>
+
+          <select
+            aria-label="Practice Duration"
+            value={practiceLimitSec === null ? "unlimited" : String(practiceLimitSec)}
+            onChange={(e) => handleDurationChange(e.target.value)}
+            className="surface-card px-3.5 py-2 rounded-xl text-xs font-semibold focus:outline-none"
+          >
+            <option value="unlimited">⏱️ Unlimited Time (∞)</option>
+            <option value="60">⏱️ 1 Min Goal</option>
+            <option value="180">⏱️ 3 Min Goal</option>
+            <option value="300">⏱️ 5 Min Goal</option>
+            <option value="600">⏱️ 10 Min Goal</option>
+            <option value="900">⏱️ 15 Min Goal</option>
+            <option value="1800">⏱️ 30 Min Goal</option>
           </select>
         </div>
       </div>
@@ -513,10 +563,45 @@ export default function PracticeLabPage() {
                     : `AI Coach • ${SCENARIOS[scenarioKey].label}`}
                 </span>
               </div>
-              <span className="font-mono text-xs px-2.5 py-1 rounded-lg sub-box inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" /> {formatClock(jamSeconds)}
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (timeGoalReached) {
+                      setJamSeconds(0);
+                      setTimeGoalReached(false);
+                      setJamRunning(true);
+                    } else {
+                      setJamRunning((r) => !r);
+                    }
+                  }}
+                  title="Start / Pause Practice Timer"
+                  className="font-mono text-xs px-2.5 py-1 rounded-lg sub-box inline-flex items-center gap-1.5 hover:border-[#07553B] dark:hover:border-[#CED46A]"
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{formatClock(jamSeconds)}</span>
+                  <span className="text-[10px] font-sans font-bold text-[#07553B] dark:text-[#CED46A]">
+                    {timeGoalReached ? "↺" : jamRunning ? "❚❚" : "▶"}
+                  </span>
+                </button>
+              </div>
             </div>
+
+            {timeGoalReached && (
+              <div className="px-5 py-2 bg-[#CED46A]/35 dark:bg-[#CED46A]/15 border-b border-[#07553B]/20 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 text-[#07553B] dark:text-[#CED46A]">
+                <span>
+                  🎉 {formatMMSS(practiceLimitSec || 0)} practice goal reached!
+                  Want to keep practicing?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleDurationChange("unlimited")}
+                  className="underline font-bold"
+                >
+                  Switch to Unlimited (∞)
+                </button>
+              </div>
+            )}
 
             <div ref={streamRef} className="flex-1 overflow-y-auto p-5 space-y-4">
               {messages.map((m, idx) =>
