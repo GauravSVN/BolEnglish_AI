@@ -2,23 +2,31 @@
 
 import { useState } from "react";
 import { Phone, MessageCircle, Mail, ShieldCheck } from "lucide-react";
+import { useApp } from "@/context/AppContext";
 
 const FAQS = [
   {
-    q: "Kya BolEnglish AI bilkul free hai?",
-    a: "Haan! Level Test, Beginner/Intermediate/Advanced courses, Flashcards, Fun Tests aur AI Practice Lab students ke liye 100% free hain.",
+    qEn: "Is BolEnglish AI completely free?",
+    aEn: "Yes! The Level Test, Beginner/Intermediate/Advanced courses, Flashcards, Fun Tests, and AI Practice Lab are 100% free for learners.",
+    qHi: "Kya BolEnglish AI bilkul free hai?",
+    aHi: "Haan! Level Test, Beginner/Intermediate/Advanced courses, Flashcards, Fun Tests aur AI Practice Lab students ke liye 100% free hain.",
   },
   {
-    q: "AI Practice Lab mein mic kaam na kare toh kya karein?",
-    a: "Chrome ya Edge browser use karein aur mic permission Allow karein. Agar mic available na ho toh aap niche text box mein type karke bhi AI Coach se feedback le sakte hain.",
+    qEn: "What if the microphone doesn't work in AI Practice Lab?",
+    aEn: "Please use Chrome or Edge and allow microphone permission. If a mic is unavailable, you can type your response directly in the text box to receive instant AI Coach feedback.",
+    qHi: "AI Practice Lab mein mic kaam na kare toh kya karein?",
+    aHi: "Chrome ya Edge browser use karein aur mic permission Allow karein. Agar mic available na ho toh aap niche text box mein type karke bhi AI Coach se feedback le sakte hain.",
   },
   {
-    q: "Mujhe roz kitna time practice karni chahiye?",
-    a: "Sirf 15 minutes roz — 1 guided lesson (6 min), 5 flashcards (4 min), aur 5-minute AI speaking practice.",
+    qEn: "How much daily practice time is recommended?",
+    aEn: "Just 15 minutes a day — 1 guided lesson (6 min), 5 vocabulary flashcards (4 min), and 5 minutes of AI speaking practice.",
+    qHi: "Mujhe roz kitna time practice karni chahiye?",
+    aHi: "Sirf 15 minutes roz — 1 guided lesson (6 min), 5 flashcards (4 min), aur 5-minute AI speaking practice.",
   },
 ];
 
 export default function FaqPage() {
+  const { bilingual } = useApp();
   const [sent, setSent] = useState(false);
 
   return (
@@ -28,7 +36,9 @@ export default function FaqPage() {
           Frequently Asked Questions &amp; Contact
         </h1>
         <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-          Microphone setup, Hindi support aur creator contact details.
+          {bilingual
+            ? "Microphone setup, Hindi support aur creator contact details."
+            : "Microphone setup, bilingual mode help, and creator contact details."}
         </p>
       </div>
 
@@ -79,9 +89,11 @@ export default function FaqPage() {
       <div className="space-y-3">
         {FAQS.map((item, idx) => (
           <div key={idx} className="surface-card rounded-2xl p-5 space-y-1.5">
-            <h2 className="font-heading font-bold text-base">{item.q}</h2>
+            <h2 className="font-heading font-bold text-base">
+              {bilingual ? item.qHi : item.qEn}
+            </h2>
             <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-              {item.a}
+              {bilingual ? item.aHi : item.aEn}
             </p>
           </div>
         ))}
@@ -91,7 +103,9 @@ export default function FaqPage() {
         <h2 className="font-heading font-bold text-lg">Send Feedback</h2>
         {sent ? (
           <p className="text-sm font-bold text-[#07553B] dark:text-[#CED46A]">
-            Thank you! Aapka feedback receive ho gaya hai.
+            {bilingual
+              ? "Thank you! Aapka feedback receive ho gaya hai."
+              : "Thank you! Your feedback has been received."}
           </p>
         ) : (
           <form

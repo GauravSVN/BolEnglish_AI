@@ -30,8 +30,9 @@ export default function HomePage() {
           </h1>
 
           <p className="text-[#3E564D] dark:text-[#9EB5AB] text-base sm:text-lg leading-relaxed">
-            Bina hesitation ke English bolna seekhein: daily 15-minute structured
-            lessons, real-life roleplays, aur 24/7 AI Speaking Partner ke saath.
+            {bilingual
+              ? "Bina hesitation ke English bolna seekhein: daily 15-minute structured lessons, real-life roleplays, aur 24/7 AI Speaking Partner ke saath."
+              : "Speak English fluently without hesitation through daily 15-minute structured lessons, real-life roleplays, and a 24/7 AI Speaking Partner."}
           </p>
 
           {bilingual && (
@@ -128,7 +129,9 @@ export default function HomePage() {
               Choose Your Level Track
             </h2>
             <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-              Har level ke student ki alag problem aur alag solution.
+              {bilingual
+                ? "Har level ke student ki alag problem aur alag solution."
+                : "Tailored speaking roadmaps designed for every fluency stage."}
             </p>
           </div>
           <Link
@@ -192,7 +195,9 @@ export default function HomePage() {
           <Mic className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
           <h4 className="font-heading font-bold text-sm">AI Voice Partner</h4>
           <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            Bina dare mic par bolein, instant gentle correction paayein.
+            {bilingual
+              ? "Bina dare mic par bolein, instant gentle correction paayein."
+              : "Speak freely on the mic and get instant, encouraging corrections."}
           </p>
         </Link>
         <Link
@@ -202,7 +207,9 @@ export default function HomePage() {
           <Headphones className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
           <h4 className="font-heading font-bold text-sm">Listen &amp; Shadow</h4>
           <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            0.75x slow aur 1.0x normal audio sun kar saath-saath bolein.
+            {bilingual
+              ? "0.75x slow aur 1.0x normal audio sun kar saath-saath bolein."
+              : "Listen at 0.75x slow or 1.0x normal speed and repeat aloud."}
           </p>
         </Link>
         <Link
@@ -212,7 +219,9 @@ export default function HomePage() {
           <BookOpen className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
           <h4 className="font-heading font-bold text-sm">Smart Flashcards</h4>
           <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            Roz ke 5–10 daily phrases, phonetics aur Hindi meaning ke saath.
+            {bilingual
+              ? "Roz ke 5–10 daily phrases, phonetics aur English + Hindi meaning ke saath."
+              : "Learn 5–10 daily phrases with phonetics and clear English meanings."}
           </p>
         </Link>
         <Link
@@ -222,7 +231,9 @@ export default function HomePage() {
           <Flame className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
           <h4 className="font-heading font-bold text-sm">Streaks &amp; Daily Path</h4>
           <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            Sirf 15 min/day ka clear roadmap taaki aap beech mein na chhodein.
+            {bilingual
+              ? "Sirf 15 min/day ka clear roadmap taaki aap beech mein na chhodein."
+              : "A focused 15 min/day roadmap so you stay consistent effortlessly."}
           </p>
         </Link>
       </section>

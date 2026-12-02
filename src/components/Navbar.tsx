@@ -75,7 +75,7 @@ export function Navbar() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={toggleBilingual}
-              title="Toggle Hindi-to-English Support"
+              title="Switch between English Only (EN) and English + Hindi (EN + हिंदी)"
               className="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#F4F7F4] dark:bg-[#0B261C] hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors flex items-center gap-1.5 whitespace-nowrap"
             >
               <span

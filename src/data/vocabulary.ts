@@ -383,6 +383,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "Myself Rahul Sharma.",
     natural: "I am Rahul Sharma. / My name is Rahul.",
+    englishExplanation: "Never start an introduction with 'Myself'; always open directly with 'I am' or 'My name is'.",
     hindiExplanation: "'Myself' से वाक्य शुरू न करें — सीधा 'I am' या 'My name is' बोलें।",
   },
   {
@@ -390,6 +391,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "I didn't knew about this.",
     natural: "I didn't know about this.",
+    englishExplanation: "Always pair 'did' or 'didn't' with the base verb form (V1: 'know', not 'knew').",
     hindiExplanation: "'Did / Didn't' के साथ हमेशा verb का पहला रूप (V1: know) आता है।",
   },
   {
@@ -397,6 +399,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "I am having 2 years experience.",
     natural: "I have 2 years of experience.",
+    englishExplanation: "Use simple 'have ... of' to state experience or possession, never 'am having'.",
     hindiExplanation: "अनुभव या अधिकार बताने के लिए 'am having' की जगह simple 'have' बोलें।",
   },
   {
@@ -404,6 +407,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "Please revert back to me.",
     natural: "Please get back to me. / Please reply.",
+    englishExplanation: "'Revert' already implies returning/replying, so adding 'back' is redundant.",
     hindiExplanation: "'Revert' का मतलब ही वापस जवाब देना होता है — इसके साथ 'back' न लगाएं।",
   },
   {
@@ -411,6 +415,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "I am having a doubt.",
     natural: "I have a question. / Could you clarify this?",
+    englishExplanation: "Use 'I have a question' to ask politely instead of 'having a doubt'.",
     hindiExplanation: "सवाल पूछने के लिए 'doubt' की जगह 'question' ज़्यादा natural और polite लगता है।",
   },
   {
@@ -418,6 +423,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "advanced",
     wrong: "Let's discuss about the proposal.",
     natural: "Let's discuss the proposal.",
+    englishExplanation: "'Discuss' takes a direct object without 'about' (say 'discuss the topic').",
     hindiExplanation: "'Discuss' के बाद 'about' नहीं लगता — सीधा object बोलें।",
   },
   {
@@ -425,6 +431,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "What is your good name?",
     natural: "May I know your name? / What is your name?",
+    englishExplanation: "Avoid the literal idiom 'good name'; 'May I know your name?' is universally polite.",
     hindiExplanation: "'Good name' हिंदी के 'शुभ नाम' का सीधा अनुवाद है — 'May I know your name?' natural है।",
   },
   {
@@ -432,6 +439,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "I am going to home.",
     natural: "I am going home.",
+    englishExplanation: "No preposition 'to' is needed before the adverb 'home' after movement verbs.",
     hindiExplanation: "'Home' से पहले 'to' नहीं लगता — सीधा 'going home' बोलें।",
   },
   {
@@ -439,6 +447,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "Yesterday night I slept late.",
     natural: "Last night I slept late.",
+    englishExplanation: "In natural English, refer to the previous night as 'last night', not 'yesterday night'.",
     hindiExplanation: "कल रात के लिए 'Yesterday night' नहीं, 'Last night' बोलें।",
   },
   {
@@ -446,6 +455,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "beginner",
     wrong: "I am agree with you.",
     natural: "I agree with you.",
+    englishExplanation: "'Agree' is already a main action verb, so drop the helping verb 'am'.",
     hindiExplanation: "'Agree' खुद एक verb है — इसके पहले 'am' न लगाएं।",
   },
   {
@@ -453,6 +463,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "Today morning I woke up early.",
     natural: "This morning I woke up early.",
+    englishExplanation: "Use 'this morning / this afternoon / tonight' instead of 'today morning'.",
     hindiExplanation: "आज सुबह के लिए 'Today morning' नहीं, 'This morning' बोलें।",
   },
   {
@@ -460,6 +471,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "Please repeat again.",
     natural: "Could you repeat that, please?",
+    englishExplanation: "'Repeat' already means say again, so adding 'again' is repetitive.",
     hindiExplanation: "'Repeat' का मतलब ही दोबारा कहना है — साथ में 'again' की ज़रूरत नहीं।",
   },
   {
@@ -467,6 +479,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "She is my cousin sister.",
     natural: "She is my cousin.",
+    englishExplanation: "'Cousin' alone covers both male and female relatives — never add 'brother' or 'sister'.",
     hindiExplanation: "English में 'cousin' के साथ 'brother' या 'sister' नहीं जोड़ते।",
   },
   {
@@ -474,6 +487,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "intermediate",
     wrong: "Do one thing, send me the file.",
     natural: "Could you please send me the file?",
+    englishExplanation: "'Do one thing' sounds abrupt in global English; state the polite request directly.",
     hindiExplanation: "'Do one thing' थोड़ा rough लगता है — सीधा polite request करें।",
   },
   {
@@ -481,6 +495,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "advanced",
     wrong: "Kindly prepone the meeting.",
     natural: "Could we move the meeting earlier?",
+    englishExplanation: "Global workplaces use 'move earlier' or 'bring forward' instead of 'prepone'.",
     hindiExplanation: "'Prepone' की जगह global English में 'move earlier / bring forward' बोलें।",
   },
   {
@@ -488,6 +503,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "advanced",
     wrong: "Kindly do the needful.",
     natural: "Could you please take care of this and update me?",
+    englishExplanation: "'Do the needful' is outdated; specify the exact action and follow-up clearly.",
     hindiExplanation: "'Do the needful' पुराना और अस्पष्ट है — स्पष्ट action बोलें।",
   },
   {
@@ -495,6 +511,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "advanced",
     wrong: "Despite of heavy rain, we reached.",
     natural: "Despite the heavy rain, we reached on time.",
+    englishExplanation: "Say 'Despite' directly without 'of' (or use 'In spite of').",
     hindiExplanation: "'Despite' के साथ 'of' कभी नहीं आता ('In spite of' में आता है)।",
   },
   {
@@ -502,6 +519,7 @@ export const MISTAKE_FIXES: MistakeFixItem[] = [
     level: "advanced",
     wrong: "One of my friend is joining today.",
     natural: "One of my friends is joining today.",
+    englishExplanation: "'One of my...' is always followed by a plural noun ('friends', 'colleagues').",
     hindiExplanation: "'One of my' के बाद हमेशा plural noun ('friends') आता है।",
   },
 ];

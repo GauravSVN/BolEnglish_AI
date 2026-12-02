@@ -300,7 +300,7 @@ function FunTestsContent() {
         gameType: activeGame,
         items: challenges.map((c) => ({
           id: c.id,
-          prompt: c.prompt,
+          prompt: !bilingual && c.englishPrompt ? c.englishPrompt : c.prompt,
           userAnswer: answers[c.id] || "",
           expectedAnswer: c.expectedAnswer,
           explanation: c.explanation,
@@ -320,7 +320,10 @@ function FunTestsContent() {
       const entry: GameScoreEntry = {
         id: resultId,
         gameType: activeGame,
-        gameTitle: gameMeta?.title ?? activeGame,
+        gameTitle:
+          !bilingual && gameMeta?.enTitle
+            ? gameMeta.enTitle
+            : gameMeta?.title ?? activeGame,
         level: selectedLevel,
         totalMarks: data.totalMarks,
         maxMarks: data.maxMarks,
@@ -414,7 +417,9 @@ function FunTestsContent() {
             Fun Practice Games &amp; Self-Tests
           </h1>
           <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-            Apna level chunein aur kisi bhi test box par click karein — marks aur Q&amp;A scorecard doston ke saath share bhi kar sakte hain!
+            {bilingual
+              ? "Apna level chunein aur kisi bhi test box par click karein — marks aur Q&A scorecard doston ke saath share bhi kar sakte hain!"
+              : "Choose your level and tap any test card — earn AI marks, grades, and share your full Q&A scorecard with friends."}
           </p>
         </div>
 
@@ -481,7 +486,7 @@ function FunTestsContent() {
                     </div>
                     <div>
                       <h2 className="font-heading text-lg font-bold">
-                        {game.title}
+                        {bilingual ? game.title : game.enTitle || game.title}
                       </h2>
                       {bilingual && (
                         <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
@@ -490,7 +495,9 @@ function FunTestsContent() {
                       )}
                     </div>
                     <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] leading-relaxed">
-                      {game.description}
+                      {bilingual
+                        ? game.description
+                        : game.enDescription || game.description}
                     </p>
                   </div>
                   <div className="w-full py-2.5 rounded-xl text-center bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold capitalize">
@@ -585,7 +592,9 @@ function FunTestsContent() {
             <div className="flex items-center gap-2">
               <span className="text-xl">{gameMeta?.icon}</span>
               <h2 className="font-heading font-bold text-lg">
-                {gameMeta?.title}
+                {bilingual
+                  ? gameMeta?.title
+                  : gameMeta?.enTitle || gameMeta?.title}
               </h2>
             </div>
             <LevelBadge level={current.level} />
@@ -612,7 +621,9 @@ function FunTestsContent() {
 
           <div className="space-y-2">
             <p className="font-heading font-bold text-base sm:text-lg">
-              {current.prompt}
+              {bilingual
+                ? current.prompt
+                : current.englishPrompt || current.prompt}
             </p>
             {bilingual && (
               <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
@@ -647,7 +658,9 @@ function FunTestsContent() {
               <div className="nested-box min-h-[96px] p-4 rounded-xl space-y-3">
                 {selectedChips.length === 0 ? (
                   <span className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-                    Niche diye gaye words par tap karke sahi sentence banayein — har word ke niche uska Hindi arth diya hai...
+                    {bilingual
+                      ? "Niche diye gaye words par tap karke sahi sentence banayein — har word ke niche uska Hindi arth diya hai..."
+                      : "Tap the words below in the right order to form a natural English sentence..."}
                   </span>
                 ) : (
                   <>
@@ -664,9 +677,11 @@ function FunTestsContent() {
                             <span className="block text-xs font-bold leading-tight">
                               {chip.word}
                             </span>
-                            <span className="block text-[10px] opacity-85 font-hindi">
-                              ({chip.hindi})
-                            </span>
+                            {bilingual && (
+                              <span className="block text-[10px] opacity-85 font-hindi">
+                                ({chip.hindi})
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -696,22 +711,24 @@ function FunTestsContent() {
                             : "⚠ Check word order"}
                         </span>
                       </div>
-                      <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
-                        {isCompleteExact
-                          ? `(सही और स्वाभाविक अर्थ: ${current.hindiHint.replace(
-                              /^\(|\)$/g,
-                              ""
-                            )})`
-                          : startsNaturally
-                          ? `(सही दिशा — पूरा होने पर अर्थ बनेगा: ${current.hindiHint.replace(
-                              /^\(|\)$/g,
-                              ""
-                            )})`
-                          : `(क्रम सही करें — लक्ष्य अर्थ: ${current.hindiHint.replace(
-                              /^\(|\)$/g,
-                              ""
-                            )})`}
-                      </p>
+                      {bilingual && (
+                        <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
+                          {isCompleteExact
+                            ? `(सही और स्वाभाविक अर्थ: ${current.hindiHint.replace(
+                                /^\(|\)$/g,
+                                ""
+                              )})`
+                            : startsNaturally
+                            ? `(सही दिशा — पूरा होने पर अर्थ बनेगा: ${current.hindiHint.replace(
+                                /^\(|\)$/g,
+                                ""
+                              )})`
+                            : `(क्रम सही करें — लक्ष्य अर्थ: ${current.hindiHint.replace(
+                                /^\(|\)$/g,
+                                ""
+                              )})`}
+                        </p>
+                      )}
                     </div>
                   </>
                 )}
@@ -735,9 +752,11 @@ function FunTestsContent() {
                       <span className="block text-xs font-bold">
                         {chip.word}
                       </span>
-                      <span className="block text-[10px] font-hindi text-[#3E564D] dark:text-[#9EB5AB] mt-0.5">
-                        ({chip.hindi})
-                      </span>
+                      {bilingual && (
+                        <span className="block text-[10px] font-hindi text-[#3E564D] dark:text-[#9EB5AB] mt-0.5">
+                          ({chip.hindi})
+                        </span>
+                      )}
                     </button>
                   );
                 })}

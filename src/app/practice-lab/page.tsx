@@ -35,7 +35,7 @@ interface CoachFeedback {
 interface CustomPack {
   title: string;
   questions: string[];
-  phrases: { english: string; hindi: string }[];
+  phrases: { english: string; meaning?: string; hindi: string }[];
   provider: string;
 }
 
@@ -447,7 +447,9 @@ export default function PracticeLabPage() {
             AI Speaking Partner &amp; Practice Lab
           </h1>
           <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-            Roleplay, Hands-Free Voice Call, Pronunciation Clarity aur Custom Job Goal — sab ek jagah.
+            {bilingual
+              ? "Roleplay, Hands-Free Voice Call, Pronunciation Clarity aur Custom Job Goal — sab ek jagah."
+              : "Roleplay Chat, Hands-Free Voice Call, Pronunciation Clarity, and Custom Goal Packs — all in one lab."}
           </p>
         </div>
 
@@ -727,7 +729,9 @@ export default function PracticeLabPage() {
                 Pronunciation &amp; Word Clarity Checker ({level})
               </h2>
               <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-                Sentence ko pehle sunein, phir mic par bolein — har word Green (Clear) ya Amber (Unclear) mark hoga!
+                {bilingual
+                  ? "Sentence ko pehle sunein, phir mic par bolein — har word Green (Clear) ya Amber (Unclear) mark hoga!"
+                  : "Listen to the sample sentence first, then speak into your mic — every word is highlighted Green (Clear) or Amber (Review)!"}
               </p>
             </div>
             {spokenDrill && (
@@ -829,7 +833,9 @@ export default function PracticeLabPage() {
               </h2>
             </div>
             <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-              Apna exact job role ya speaking goal likhein (e.g., &ldquo;B.Tech Fresher Software Interview&rdquo;, &ldquo;Bank PO GD&rdquo;, &ldquo;Sales Manager&rdquo;) — AI turant 5 custom sawal aur 5 power phrases banayega!
+              {bilingual
+                ? 'Apna exact job role ya speaking goal likhein (e.g., "B.Tech Fresher Software Interview", "Bank PO GD", "Sales Manager") — AI turant 5 custom sawal aur 5 power phrases banayega!'
+                : 'Enter your exact job role or speaking goal (e.g., "B.Tech Fresher Software Interview", "Product Manager", "Client Pitch") — AI will generate 5 tailored questions and 5 power phrases!'}
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <input
@@ -897,8 +903,13 @@ export default function PracticeLabPage() {
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#07553B] dark:text-[#CED46A] shrink-0" />
                         &ldquo;{p.english}&rdquo;
                       </p>
-                      {bilingual && (
-                        <p className="font-hindi text-[#3E564D] dark:text-[#9EB5AB]">
+                      {p.meaning && (
+                        <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+                          {p.meaning}
+                        </p>
+                      )}
+                      {bilingual && p.hindi && (
+                        <p className="font-hindi text-[#07553B] dark:text-[#CED46A]">
                           {p.hindi}
                         </p>
                       )}

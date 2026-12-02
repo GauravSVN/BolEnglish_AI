@@ -9,7 +9,7 @@ import { LearningLevel } from "@/types/learning";
 const LEVELS: LearningLevel[] = ["beginner", "intermediate", "advanced"];
 
 export default function CoursesHubPage() {
-  const { student } = useApp();
+  const { bilingual, student } = useApp();
 
   return (
     <div className="space-y-8">
@@ -19,7 +19,9 @@ export default function CoursesHubPage() {
             Structured Daily Courses (15 Min/Day)
           </h1>
           <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-            Apne level ke hisaab se Day 1, Day 2... step-by-step speaking roadmap follow karein.
+            {bilingual
+              ? "Apne level ke hisaab se Day 1, Day 2... step-by-step speaking roadmap follow karein."
+              : "Follow your step-by-step Day 1, Day 2... speaking roadmap tailored to your current level."}
           </p>
         </div>
         <div className="text-xs font-semibold text-[#3E564D] dark:text-[#9EB5AB]">

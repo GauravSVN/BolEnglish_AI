@@ -46,6 +46,7 @@ export interface MistakeFixItem {
   level: LearningLevel;
   wrong: string;
   natural: string;
+  englishExplanation?: string;
   hindiExplanation: string;
 }
 
@@ -151,6 +152,7 @@ export interface FunTestChallenge {
   gameType: FunGameType;
   level: LearningLevel;
   prompt: string;
+  englishPrompt?: string;
   hindiHint: string;
   chips?: string[];
   scrambleChips?: ScrambleChip[];

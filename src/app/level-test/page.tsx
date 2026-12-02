@@ -57,7 +57,9 @@ export default function LevelTestPage() {
           Find Your Exact Speaking Level
         </h1>
         <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-          Har baar naye sawalon ka test dein aur dekhein ki aap abhi kis level par hain.
+          {bilingual
+            ? "Har baar naye sawalon ka test dein aur dekhein ki aap abhi kis level par hain."
+            : "Answer fresh questions every time to accurately find your current speaking level."}
         </p>
       </div>
 

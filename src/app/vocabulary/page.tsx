@@ -9,9 +9,11 @@ import {
 } from "@/data/vocabulary";
 import { FlashcardDeck } from "@/components/FlashcardDeck";
 import { MistakeFixerList } from "@/components/MistakeFixerList";
+import { useApp } from "@/context/AppContext";
 import { LearningLevel } from "@/types/learning";
 
 export default function VocabularyPage() {
+  const { bilingual } = useApp();
   const [filter, setFilter] = useState<"all" | LearningLevel>("all");
   const [dailyOnly, setDailyOnly] = useState(true);
   const [dateKey, setDateKey] = useState(() => getLocalDateKey());
@@ -49,7 +51,9 @@ export default function VocabularyPage() {
             Smart Phrasebook &amp; Mistake Fixer
           </h1>
           <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-            Har din naye daily-use words automatically update hote hain — card flip karein aur Dashboard ke liye Save karein.
+            {bilingual
+              ? "Har din naye daily-use words automatically update hote hain — card flip karein (English + Hindi meaning) aur Dashboard ke liye Save karein."
+              : "Fresh daily-use words update automatically each day — flip cards for clear English meanings and save favorites to your Dashboard."}
           </p>
         </div>
 

@@ -55,8 +55,13 @@ export function MistakeFixerList({ items }: { items: MistakeFixItem[] }) {
             <p className="text-[#07553B] dark:text-[#CED46A] font-bold">
               ✅ Say Instead: &ldquo;{item.natural}&rdquo;
             </p>
+            {item.englishExplanation && (
+              <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+                {item.englishExplanation}
+              </p>
+            )}
             {bilingual && (
-              <p className="text-xs font-hindi text-[#3E564D] dark:text-[#9EB5AB]">
+              <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A]">
                 {item.hindiExplanation}
               </p>
             )}

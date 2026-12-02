@@ -906,6 +906,10 @@ export default function DashboardPage() {
                             <p className={`font-semibold truncate ${done ? "line-through opacity-60" : ""}`}>
                               {card.phrase}
                             </p>
+                            <p className="text-[11px] text-[#3E564D] dark:text-[#9EB5AB] truncate">
+                              {card.meaning}
+                              {bilingual ? ` • ${card.hindiMeaning}` : ""}
+                            </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <button
@@ -941,13 +945,18 @@ export default function DashboardPage() {
                     key={card.id}
                     className="nested-box flex items-center justify-between p-3 rounded-xl gap-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 space-y-0.5">
                       <p className="font-semibold break-words">
                         &ldquo;{card.phrase}&rdquo;
                       </p>
                       <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] truncate">
-                        {bilingual ? card.hindiMeaning : card.meaning}
+                        {card.meaning}
                       </p>
+                      {bilingual && (
+                        <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A] truncate">
+                          {card.hindiMeaning}
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button

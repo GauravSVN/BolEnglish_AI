@@ -26,22 +26,27 @@ export async function POST(req: NextRequest) {
       phrases: [
         {
           english: "I bring hands-on experience and a fast-learning mindset.",
+          meaning: "Highlights practical capability and adaptability.",
           hindi: "मैं व्यावहारिक अनुभव और तेज़ी से सीखने की सोच लाता हूँ।",
         },
         {
           english: "To put this in perspective, I focus on accuracy and teamwork.",
+          meaning: "A polished executive opener to frame your priorities.",
           hindi: "सही संदर्भ में देखें तो, मैं सटीकता और टीमवर्क पर ध्यान देता हूँ।",
         },
         {
           english: "In my previous project, I took ownership of solving the bottleneck.",
+          meaning: "Demonstrates proactive accountability and problem solving.",
           hindi: "अपने पिछले प्रोजेक्ट में मैंने समस्या को सुलझाने की ज़िम्मेदारी ली।",
         },
         {
           english: "Could you please clarify the expectations for the first 90 days?",
+          meaning: "A smart, goal-oriented closing question for interviewers.",
           hindi: "क्या आप कृपया पहले 90 दिनों की अपेक्षाएं स्पष्ट कर सकते हैं?",
         },
         {
           english: "I look forward to contributing meaningfully to your team.",
+          meaning: "A warm, confident closing remark in interviews or emails.",
           hindi: "मैं आपकी टीम में सार्थक योगदान देने के लिए उत्सुक हूँ।",
         },
       ],
@@ -73,7 +78,7 @@ Return ONLY valid JSON:
   "title": "Short title",
   "questions": ["5 realistic interview/conversation questions tailored to this goal"],
   "phrases": [
-    { "english": "natural power phrase", "hindi": "concise Hindi meaning" }
+    { "english": "natural power phrase", "meaning": "concise English meaning/usage note", "hindi": "concise Hindi meaning" }
   ]
 }
 Include exactly 5 questions and 5 phrases.`,

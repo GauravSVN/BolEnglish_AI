@@ -122,10 +122,11 @@ export function AppGuideModal({
         </div>
 
         <div className="nested-box rounded-xl p-3 text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-          <strong>Tip:</strong> Use the top-right <strong>EN + हिंदी</strong>{" "}
-          pill anytime to switch Hindi help ON/OFF, and tap{" "}
-          <strong>Add to Home Screen</strong> in your mobile browser to install
-          BolEnglish AI as an app!
+          <strong>Tip:</strong> Use the top-right{" "}
+          <strong>{bilingual ? "EN + हिंदी" : "EN / EN + हिंदी"}</strong> pill
+          anytime to switch between English-only and English + Hindi mode, and
+          tap <strong>Add to Home Screen</strong> in your mobile browser to
+          install BolEnglish AI as an app!
         </div>
       </div>
     </div>

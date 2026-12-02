@@ -7,7 +7,7 @@ import { useApp } from "@/context/AppContext";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { applyAuthenticatedUser, refreshSession } = useApp();
+  const { bilingual, applyAuthenticatedUser, refreshSession } = useApp();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,7 +84,9 @@ export default function AuthPage() {
           {mode === "login" ? "Welcome Back" : "Create Free Student Account"}
         </h1>
         <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-          Apni streak, saved phrases aur AI practice history apne account mein save karein.
+          {bilingual
+            ? "Apni streak, saved phrases aur AI practice history apne account mein save karein."
+            : "Save your learning streak, vocabulary phrases, and AI practice history to your account."}
         </p>
       </div>
 
