@@ -12,7 +12,7 @@ import {
   mergeVocabPool,
 } from "@/data/vocabulary";
 import { FlashcardDeck } from "@/components/FlashcardDeck";
-import { MistakeFixerList } from "@/components/MistakeFixerList";
+import { VocabDictionaryStudio } from "@/components/VocabDictionaryStudio";
 import { useApp } from "@/context/AppContext";
 import { FlashcardItem, LearningLevel } from "@/types/learning";
 
@@ -211,7 +211,7 @@ export default function VocabularyPage() {
           loadingMore={loadingMore}
           onLoadMore={() => fetchMoreAiWords(filter)}
         />
-        <MistakeFixerList items={filteredFixes} />
+        <VocabDictionaryStudio mistakeItems={filteredFixes} />
       </div>
     </div>
   );

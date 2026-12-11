@@ -29,6 +29,29 @@ export default function CoursesHubPage() {
         </div>
       </div>
 
+      {/* Zero-Scroll 46-Topic Mastery Banner */}
+      <div className="surface-card-featured rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A] text-[#07553B]">
+            Complete 46-Topic Curriculum
+          </span>
+          <h2 className="font-heading text-lg sm:text-xl font-bold">
+            Interactive 46-Topic Mastery Studio (Grammar, Soundboard, Time &amp; AI Drills)
+          </h2>
+          <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+            {bilingual
+              ? "उच्चारण नियम, 12 Tenses, 19 Modals, Passive, Causatives, 75 WH-शब्द और AI क्विज़ बिना स्क्रॉल किए इंटरैक्टिव कार्ड्स में सीखें।"
+              : "Master Soundboard, Clock Time, Classroom Grid, 12 Tenses, Modals, Causatives, and AI Quizzes inside one clean interactive card view."}
+          </p>
+        </div>
+        <Link
+          href="/mastery"
+          className="px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold whitespace-nowrap self-start sm:self-center"
+        >
+          Open 46-Topic Studio →
+        </Link>
+      </div>
+
       <div className="grid md:grid-cols-3 gap-6">
         {LEVELS.map((lvl) => {
           const meta = LEVEL_METADATA[lvl];

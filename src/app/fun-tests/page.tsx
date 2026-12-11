@@ -114,6 +114,7 @@ function FunTestsContent() {
   const [selectedLevel, setSelectedLevel] = useState<LearningLevel>(
     student.assignedLevel || "beginner"
   );
+  const [gameGroup, setGameGroup] = useState<"all" | "classic" | "mastery">("all");
   const [activeGame, setActiveGame] = useState<FunGameType | null>(null);
   const [challenges, setChallenges] = useState<FunTestChallenge[]>([]);
   const [step, setStep] = useState(0);
@@ -462,12 +463,50 @@ function FunTestsContent() {
 
       {/* HUB: Clickable Test Boxes & Weekly Leaderboard */}
       {!activeGame && !loadingShared && (
-        <div className="space-y-8">
+        <div className="space-y-6">
+          <div className="surface-card inline-flex flex-wrap p-1.5 rounded-xl gap-1">
+            {[
+              { id: "all", label: `All Games (${FUN_GAMES.length})` },
+              { id: "classic", label: "Speaking, Writing & Mic (10)" },
+              { id: "mastery", label: "Grammar, Voice, Idioms & Grid (7)" },
+            ].map((grp) => (
+              <button
+                key={grp.id}
+                type="button"
+                onClick={() => setGameGroup(grp.id as typeof gameGroup)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                  gameGroup === grp.id
+                    ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                    : "text-[#3E564D] dark:text-[#9EB5AB]"
+                }`}
+              >
+                {grp.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {FUN_GAMES.map((game) => {
-              const count = FUN_TEST_POOL.filter(
+            {FUN_GAMES.filter((g) => {
+              const isMastery = [
+                "position-grid",
+                "grammar-blitz",
+                "confusing-words",
+                "one-word",
+                "voice-causative",
+                "sentence-correction",
+                "idioms-match",
+              ].includes(g.type);
+              if (gameGroup === "mastery") return isMastery;
+              if (gameGroup === "classic") return !isMastery;
+              return true;
+            }).map((game) => {
+              const exactCount = FUN_TEST_POOL.filter(
                 (c) => c.gameType === game.type && c.level === selectedLevel
               ).length;
+              const totalCount = FUN_TEST_POOL.filter(
+                (c) => c.gameType === game.type
+              ).length;
+              const count = Math.min(5, Math.max(exactCount, totalCount));
               return (
                 <button
                   key={game.type}

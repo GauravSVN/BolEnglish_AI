@@ -138,12 +138,63 @@ function fallbackEvaluate(
   };
 }
 
+const OBJECTIVE_MCQ_MODES = new Set<FunGameType>([
+  "vocab-context",
+  "fill-blanks",
+  "spot-error",
+  "position-grid",
+  "grammar-blitz",
+  "confusing-words",
+  "one-word",
+  "voice-causative",
+  "sentence-correction",
+  "idioms-match",
+]);
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as EvaluateBody;
     const items = Array.isArray(body.items) ? body.items : [];
     if (items.length === 0) {
       return NextResponse.json({ error: "No items provided." }, { status: 400 });
+    }
+
+    if (OBJECTIVE_MCQ_MODES.has(body.gameType)) {
+      const results: FunTestEvaluatedItem[] = items.map((item) => {
+        const uNorm = normalize(item.userAnswer);
+        const eNorm = normalize(item.expectedAnswer);
+        const isCorrect = Boolean(uNorm) && uNorm === eNorm;
+        return {
+          id: item.id,
+          prompt: item.prompt,
+          userAnswer: item.userAnswer || "(Skipped)",
+          isCorrect,
+          marksAwarded: isCorrect ? 10 : 0,
+          maxMarks: 10,
+          correctAnswer: item.expectedAnswer,
+          mistakeExplanation: isCorrect
+            ? "Accurate choice! Keep reinforcing this pattern in spoken speech."
+            : item.explanation,
+          hindiTip: isCorrect
+            ? "बिलकुल सही चुनाव! अब इस वाक्य को एक बार ज़ोर से बोलकर अभ्यास करें।"
+            : `सही उत्तर: "${item.expectedAnswer}"। ${item.explanation}`,
+        };
+      });
+      const totalMarks = results.reduce((acc, r) => acc + r.marksAwarded, 0);
+      const maxMarks = results.length * 10;
+      const percentage = Math.round((totalMarks / maxMarks) * 100);
+      return NextResponse.json({
+        results,
+        totalMarks,
+        maxMarks,
+        percentage,
+        grade: computeLetterGrade(percentage),
+        overallFeedback:
+          percentage >= 80
+            ? "Sharp accuracy! Try using these patterns aloud in AI Practice Lab next."
+            : "Good drill! Review each explanation above and play another round to hit 100%.",
+        provider: "instant-quiz-grader",
+      });
     }
 
     const fallback = fallbackEvaluate(items, body.gameType);

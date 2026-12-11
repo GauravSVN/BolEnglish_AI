@@ -121,7 +121,136 @@ export type FunGameType =
   | "situation-reply"
   | "spot-error"
   | "listen-type"
-  | "daily-jam";
+  | "daily-jam"
+  | "position-grid"
+  | "grammar-blitz"
+  | "confusing-words"
+  | "one-word"
+  | "voice-causative"
+  | "sentence-correction"
+  | "idioms-match";
+
+export type PdfModuleId =
+  | "foundations"
+  | "parts-of-speech"
+  | "tenses-modals"
+  | "voice-structures"
+  | "vocab-drills"
+  | "fluency-mastery";
+
+export interface PdfTopicExample {
+  en: string;
+  hi: string;
+  note?: string;
+}
+
+export interface PdfTopicQuiz {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface PdfTopicEntry {
+  id: string;
+  lessonNumber: number;
+  module: PdfModuleId;
+  level: LearningLevel;
+  title: string;
+  hindiTitle: string;
+  coreRuleEn: string;
+  coreRuleHi: string;
+  formula?: string;
+  examples: PdfTopicExample[];
+  quickCheck: PdfTopicQuiz;
+  widgetType?:
+    | "clock"
+    | "soundboard"
+    | "wh-finder"
+    | "verbs"
+    | "position-grid"
+    | "tense-matrix"
+    | "modals"
+    | "conjunctions"
+    | "voice"
+    | "none";
+}
+
+export interface StoryPassageItem {
+  id: string;
+  number: number;
+  title: string;
+  hindiTitle: string;
+  level: LearningLevel;
+  category: string;
+  enText: string;
+  hiSummary: string;
+  keyVocab: { word: string; enMeaning: string; hiMeaning: string }[];
+  comprehension: {
+    question: string;
+    options: string[];
+    correctIndex: number;
+  };
+  retellPrompt: string;
+}
+
+export interface MockInterviewItem {
+  id: string;
+  number: number;
+  title: string;
+  role: string;
+  level: LearningLevel;
+  hindiFocus: string;
+  qa: { q: string; sampleA: string; hiTip: string }[];
+  extemporeTopic?: string;
+  wordChainSeed?: string[];
+}
+
+export interface DictionaryEntry {
+  word: string;
+  pos: string;
+  phonetic: string;
+  transitiveNote?: string;
+  enMeaning: string;
+  hindiMeaning: string;
+  example: string;
+}
+
+export interface IdiomProverbItem {
+  id: string;
+  kind: "idiom" | "proverb";
+  phrase: string;
+  enMeaning: string;
+  hindiMeaning: string;
+  example: string;
+}
+
+export interface ConfusingWordPair {
+  id: string;
+  wordA: string;
+  meaningA: string;
+  hindiA: string;
+  wordB: string;
+  meaningB: string;
+  hindiB: string;
+  example: string;
+}
+
+export interface OneWordItem {
+  id: string;
+  phrase: string;
+  oneWord: string;
+  hindi: string;
+}
+
+export interface PhrasalOrPrepItem {
+  id: string;
+  kind: "phrasal" | "prepositional";
+  phrase: string;
+  enMeaning: string;
+  hindiMeaning: string;
+  example: string;
+}
 
 export interface DialogueLine {
   speaker: "A" | "B";

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { LearningLevel } from "@/types/learning";
 import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { MockInterviewStudio } from "@/components/MockInterviewStudio";
 import { useApp } from "@/context/AppContext";
 
 interface ChatTurn {
@@ -127,7 +128,7 @@ function countFillerWords(text: string): number {
 export default function PracticeLabPage() {
   const { bilingual, recordPracticeSession } = useApp();
   const [labMode, setLabMode] = useState<
-    "chat" | "call" | "pronunciation" | "custom"
+    "chat" | "call" | "pronunciation" | "interviews" | "custom"
   >("chat");
   const [scenarioKey, setScenarioKey] = useState("interview");
   const [level, setLevel] = useState<LearningLevel>("intermediate");
@@ -534,6 +535,7 @@ export default function PracticeLabPage() {
           { id: "chat", label: "💬 Roleplay & Mic" },
           { id: "call", label: "📞 Voice Call Mode" },
           { id: "pronunciation", label: "🗣️ Pronunciation Check" },
+          { id: "interviews", label: "💼 12 Interviews & Extempore" },
           { id: "custom", label: "🎯 Custom Goal Pack" },
         ].map((tab) => (
           <button
@@ -1013,6 +1015,8 @@ export default function PracticeLabPage() {
           )}
         </div>
       )}
+      {/* MODE 5: 12 REAL MOCK INTERVIEWS & EXTEMPORE WORD CHAIN */}
+      {labMode === "interviews" && <MockInterviewStudio />}
     </div>
   );
 }

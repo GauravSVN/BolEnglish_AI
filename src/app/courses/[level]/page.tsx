@@ -10,6 +10,8 @@ import { LearningLevel } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
 import { ShadowingPlayer } from "@/components/ShadowingPlayer";
 import { DialoguePractice } from "@/components/DialoguePractice";
+import { StorytellingStudio } from "@/components/StorytellingStudio";
+import { STORY_PASSAGES } from "@/data/pdf-stories-interviews";
 import { useApp } from "@/context/AppContext";
 
 const VALID_LEVELS: LearningLevel[] = ["beginner", "intermediate", "advanced"];
@@ -28,7 +30,7 @@ export default function CourseLevelPage({
   const { bilingual, student, completeLesson } = useApp();
   const trackLessons = LESSONS.filter((l) => l.level === level);
   const trackDialogues = DIALOGUES.filter((d) => d.level === level);
-  const [courseMode, setCourseMode] = useState<"lessons" | "dialogues">("lessons");
+  const [courseMode, setCourseMode] = useState<"lessons" | "dialogues" | "stories">("lessons");
   const [selectedId, setSelectedId] = useState(trackLessons[0]?.id ?? "");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -88,6 +90,16 @@ export default function CourseLevelPage({
             >
               Real-Life Dialogues ({trackDialogues.length})
             </button>
+            <button
+              onClick={() => setCourseMode("stories")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${
+                courseMode === "stories"
+                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                  : "text-[#3E564D] dark:text-[#9EB5AB]"
+              }`}
+            >
+              Stories & Listening ({STORY_PASSAGES.length})
+            </button>
           </div>
 
           <div className="surface-card inline-flex p-1.5 rounded-xl gap-1">
@@ -110,6 +122,8 @@ export default function CourseLevelPage({
 
       {courseMode === "dialogues" ? (
         <DialoguePractice dialogues={trackDialogues} />
+      ) : courseMode === "stories" ? (
+        <StorytellingStudio />
       ) : (
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Left: Day List */}
