@@ -1,0 +1,257 @@
+"use client";
+
+import { useState } from "react";
+import { BookOpen, Search, Volume2, Sparkles } from "lucide-react";
+import { speakEnglish } from "@/lib/speech";
+import { useApp } from "@/context/AppContext";
+
+interface DictionaryResult {
+  source: string;
+  detectedInputType: "hindi" | "hinglish" | "english";
+  originalQuery: string;
+  entry: {
+    word: string;
+    phonetic: string;
+    audioUrl?: string;
+    allPartsOfSpeech: string[];
+    hindiMeaning: string;
+    howToUseEn: string;
+    howToUseHi: string;
+    meanings: {
+      partOfSpeech: string;
+      definitions: {
+        definition: string;
+        example: string;
+      }[];
+    }[];
+  };
+}
+
+const SAMPLE_SEARCHES = [
+  "koshish",
+  "ईमानदार",
+  "bharosa",
+  "hesitate",
+  "compliment",
+  "samajhna",
+];
+
+export function FreeDictionaryBox() {
+  const { bilingual } = useApp();
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<DictionaryResult | null>(null);
+
+  const runSearch = async (targetQuery?: string) => {
+    const q = (targetQuery ?? query).trim();
+    if (!q || loading) return;
+    if (targetQuery) setQuery(targetQuery);
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/dictionary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, bilingual }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not look up that word.");
+      } else {
+        setResult(data as DictionaryResult);
+      }
+    } catch {
+      setError("Network issue while fetching word details.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const playWordAudio = (word: string, audioUrl?: string) => {
+    if (audioUrl) {
+      const audio = new Audio(audioUrl);
+      audio.play().catch(() => speakEnglish(word, 0.85));
+      return;
+    }
+    speakEnglish(word, 0.85);
+  };
+
+  return (
+    <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4 border border-[#07553B]/25 dark:border-[#CED46A]/35">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A] text-[#07553B]">
+              Free Open-Source Dictionary
+            </span>
+            <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+              English • हिंदी • Hinglish Search
+            </span>
+          </div>
+          <h2 className="font-heading text-lg sm:text-xl font-bold inline-flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-[#07553B] dark:text-[#CED46A]" />
+            Search Any Word in English, Hindi or Hinglish
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+            Try:
+          </span>
+          {SAMPLE_SEARCHES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => void runSearch(s)}
+              className="px-2.5 py-1 rounded-full nested-box text-[11px] font-bold hover:border-[#07553B]"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void runSearch();
+        }}
+        className="flex flex-col sm:flex-row gap-2"
+      >
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#3E564D] dark:text-[#9EB5AB]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              bilingual
+                ? "Type in Hinglish ('koshish', 'bharosa'), हिंदी ('ईमानदार'), or English ('hesitate')..."
+                : "Search any word in English, Hindi, or Hinglish (e.g. koshish, honest, mitigate)..."
+            }
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl nested-box text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading || !query.trim()}
+          className="px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
+        >
+          <Sparkles className="w-4 h-4" />
+          {loading ? "Searching..." : "Search Dictionary"}
+        </button>
+      </form>
+
+      {error && (
+        <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+          {error}
+        </p>
+      )}
+
+      {result && (
+        <div className="nested-box rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-3">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#07553B] dark:text-[#CED46A] capitalize">
+                  {result.entry.word}
+                </h3>
+                <span className="font-mono text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+                  {result.entry.phonetic}
+                </span>
+                {result.detectedInputType !== "english" && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold sub-box uppercase">
+                    From {result.detectedInputType}: &ldquo;{result.originalQuery}&rdquo;
+                  </span>
+                )}
+              </div>
+
+              {/* Parts of Speech Badges */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span className="text-[11px] font-bold text-[#3E564D] dark:text-[#9EB5AB]">
+                  Parts of Speech:
+                </span>
+                {result.entry.allPartsOfSpeech.map((pos) => (
+                  <span
+                    key={pos}
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#07553B] text-[#CED46A] dark:bg-[#CED46A] dark:text-[#04140E]"
+                  >
+                    {pos}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  playWordAudio(result.entry.word, result.entry.audioUrl)
+                }
+                className="px-3.5 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <Volume2 className="w-3.5 h-3.5" /> Pronounce
+              </button>
+              <span className="text-[10px] font-semibold text-[#3E564D] dark:text-[#9EB5AB] hidden sm:inline">
+                {result.source}
+              </span>
+            </div>
+          </div>
+
+          {bilingual && result.entry.hindiMeaning && (
+            <div className="sub-box rounded-xl px-4 py-2.5 text-sm font-hindi font-semibold text-[#07553B] dark:text-[#CED46A]">
+              हिंदी अर्थ: {result.entry.hindiMeaning}
+            </div>
+          )}
+
+          {/* Meanings grouped by Part of Speech */}
+          <div className="grid md:grid-cols-2 gap-3">
+            {result.entry.meanings.map((m, idx) => (
+              <div key={idx} className="sub-box rounded-xl p-3.5 space-y-2">
+                <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#CED46A]/45 text-[#07553B] dark:bg-[#CED46A]/20 dark:text-[#CED46A]">
+                  {m.partOfSpeech}
+                </span>
+                {m.definitions.map((d, dIdx) => (
+                  <div key={dIdx} className="space-y-1 text-xs">
+                    <p className="font-medium">• {d.definition}</p>
+                    {d.example && (
+                      <div className="flex items-center justify-between gap-2 pl-2 border-l-2 border-[#07553B]/40 dark:border-[#CED46A]/50">
+                        <p className="italic text-[#3E564D] dark:text-[#9EB5AB]">
+                          &ldquo;{d.example}&rdquo;
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => speakEnglish(d.example, 0.9)}
+                          className="p-1 rounded-md nested-box shrink-0"
+                          title="Hear example"
+                        >
+                          <Volume2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* Dedicated "How to Use This Word" Section Underneath */}
+          <div className="bg-[#CED46A]/25 dark:bg-[#CED46A]/10 border border-[#07553B]/30 dark:border-[#CED46A]/40 rounded-xl p-4 space-y-1.5">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
+              🛠️ How to Use &ldquo;{result.entry.word}&rdquo; in Speaking:
+            </p>
+            <p className="text-xs sm:text-sm font-medium">
+              {result.entry.howToUseEn}
+            </p>
+            {bilingual && (
+              <p className="text-xs font-hindi text-[#07553B] dark:text-[#CED46A] font-semibold">
+                कैसे इस्तेमाल करें: {result.entry.howToUseHi}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

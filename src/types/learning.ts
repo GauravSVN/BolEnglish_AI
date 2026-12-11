@@ -33,6 +33,7 @@ export interface FlashcardItem {
   id: string;
   level: LearningLevel;
   category: string;
+  partOfSpeech?: string;
   phrase: string;
   phonetic: string;
   meaning: string;

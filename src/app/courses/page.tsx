@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LESSONS, LEVEL_METADATA } from "@/data/curriculum";
+import { ALL_46_TOPICS } from "@/data/pdf-topics";
 import { LevelBadge } from "@/components/LevelBadge";
 import { useApp } from "@/context/AppContext";
 import { LearningLevel } from "@/types/learning";
@@ -56,6 +57,7 @@ export default function CoursesHubPage() {
         {LEVELS.map((lvl) => {
           const meta = LEVEL_METADATA[lvl];
           const trackLessons = LESSONS.filter((l) => l.level === lvl);
+          const levelPdfTopics = ALL_46_TOPICS.filter((t) => t.level === lvl);
           const doneCount = trackLessons.filter((l) =>
             student.completedLessons.includes(l.id)
           ).length;
@@ -73,18 +75,44 @@ export default function CoursesHubPage() {
                 <div className="flex items-center justify-between">
                   <LevelBadge level={lvl} />
                   <span className="text-xs font-bold text-[#07553B] dark:text-[#CED46A]">
-                    {doneCount}/{trackLessons.length} Done
+                    {levelPdfTopics.length} PDF Topics • {doneCount}/{trackLessons.length} Days
                   </span>
                 </div>
                 <h2 className="font-heading text-xl font-bold">{meta.title}</h2>
                 <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
                   {bilingual ? meta.hindiSubtitle : meta.subtitle}
                 </p>
-                <div className="space-y-2 pt-2">
+
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
+                    Jump Directly to Any {lvl} Topic:
+                  </p>
+                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                    {levelPdfTopics.map((topic) => (
+                      <Link
+                        key={topic.id}
+                        href={`/courses/${lvl}?tab=topics&topic=${topic.id}`}
+                        className="nested-box px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors"
+                      >
+                        <span className="font-semibold truncate">
+                          #{topic.lessonNumber} {topic.title}
+                        </span>
+                        <span className="shrink-0 text-[#07553B] dark:text-[#CED46A] font-bold">
+                          Jump →
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#3E564D] dark:text-[#9EB5AB]">
+                    15-Min Daily Path:
+                  </p>
                   {trackLessons.map((lesson) => (
                     <div
                       key={lesson.id}
-                      className="nested-box px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2"
+                      className="sub-box px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2"
                     >
                       <span className="font-semibold truncate">
                         Day {lesson.dayNumber}: {lesson.title}
@@ -100,7 +128,7 @@ export default function CoursesHubPage() {
                 href={`/courses/${lvl}`}
                 className="w-full py-2.5 rounded-xl text-center bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] font-bold text-sm"
               >
-                Open {lvl.charAt(0).toUpperCase() + lvl.slice(1)} Track →
+                Open {lvl.charAt(0).toUpperCase() + lvl.slice(1)} Syllabus →
               </Link>
             </div>
           );

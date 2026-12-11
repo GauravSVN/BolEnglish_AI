@@ -669,7 +669,7 @@ export const PDF_TOPICS_PART1: PdfTopicEntry[] = [
     id: "topic-20",
     lessonNumber: 20,
     module: "tenses-modals",
-    level: "intermediate",
+    level: "advanced",
     title: "30+ Conjunctions, WH-Connectors & 'If' Conditionals",
     hindiTitle: "संयोजक शब्द (Conjunctions): Although..yet, Lest..should & 3 If शर्तें",
     coreRuleEn:

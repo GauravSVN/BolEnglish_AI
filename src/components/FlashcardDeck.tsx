@@ -7,6 +7,28 @@ import { LevelBadge } from "@/components/LevelBadge";
 import { speakEnglish } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
 
+function inferPartOfSpeech(
+  phrase: string,
+  category: string,
+  explicitPos?: string
+): string {
+  if (explicitPos) return explicitPos;
+  const cat = category.toLowerCase();
+  const clean = phrase.trim().toLowerCase();
+  const wordCount = clean.split(/\s+/).filter(Boolean).length;
+
+  if (cat.includes("verb") || clean.startsWith("to ")) return "Verb / Phrasal Verb";
+  if (cat.includes("idiom")) return "Idiom (Expression)";
+  if (cat.includes("connector")) return "Conjunction / Adverbial Phrase";
+  if (wordCount === 1) {
+    if (clean.endsWith("ly")) return "Adverb";
+    if (clean.endsWith("tion") || clean.endsWith("ment") || clean.endsWith("ness") || clean.endsWith("ity")) return "Noun";
+    if (clean.endsWith("ive") || clean.endsWith("ous") || clean.endsWith("ful") || clean.endsWith("able")) return "Adjective";
+    return "Vocabulary Word (Noun / Verb / Adj)";
+  }
+  return "Spoken Phrase (Expression)";
+}
+
 export function FlashcardDeck({
   cards,
   onLoadMore,
@@ -34,6 +56,11 @@ export function FlashcardDeck({
   const isMastered = student.masteredCards.includes(current.id);
   const isSaved = student.savedPhrases.includes(current.id);
   const isLastCard = safeIdx === cards.length - 1;
+  const posLabel = inferPartOfSpeech(
+    current.phrase,
+    current.category,
+    current.partOfSpeech
+  );
 
   const go = async (delta: number) => {
     setFlipped(false);
@@ -56,8 +83,13 @@ export function FlashcardDeck({
         >
           {/* Front */}
           <div className="surface-card-featured absolute inset-0 backface-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-2">
-              <LevelBadge level={current.level} suffix={current.category} />
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <LevelBadge level={current.level} suffix={current.category} />
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#07553B] text-[#CED46A] dark:bg-[#CED46A] dark:text-[#04140E]">
+                  POS: {posLabel}
+                </span>
+              </div>
               <span className="text-xs text-[#3E564D] dark:text-[#9EB5AB] inline-flex items-center gap-1">
                 <RotateCw className="w-3.5 h-3.5" /> Tap to flip
               </span>
@@ -159,6 +191,25 @@ export function FlashcardDeck({
             )}
           </button>
         </div>
+      </div>
+
+      {/* Dedicated Parts of Speech + How to Use Panel Right Below Vocabulary Card */}
+      <div className="nested-box rounded-2xl p-4 space-y-2 border border-[#07553B]/20 dark:border-[#CED46A]/25">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
+            🛠️ How to Use &amp; Grammar Role
+          </span>
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold sub-box">
+            Parts of Speech: {posLabel}
+          </span>
+        </div>
+        <p className="text-xs sm:text-sm font-medium">
+          <strong className="text-[#07553B] dark:text-[#CED46A]">Example:</strong>{" "}
+          &ldquo;{current.example}&rdquo;
+        </p>
+        <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+          <strong>Usage Rule:</strong> {current.usageTip}
+        </p>
       </div>
     </div>
   );

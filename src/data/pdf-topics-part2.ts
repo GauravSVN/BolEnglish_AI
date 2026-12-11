@@ -231,7 +231,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-31",
     lessonNumber: 31,
     module: "vocab-drills",
-    level: "intermediate",
+    level: "advanced",
     title: "Special & Complex Daily Expressions (266+ Spoken Chunks)",
     hindiTitle: "विशेष बोलचाल के जटिल वाक्य (By the time, As far as, What if, Bound to)",
     coreRuleEn:
@@ -359,7 +359,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-35",
     lessonNumber: 35,
     module: "fluency-mastery",
-    level: "intermediate",
+    level: "advanced",
     title: "Mixed Concept Speed Challenges & Mock Tests",
     hindiTitle: "मिश्रित ग्रामर और स्पोकन चैलेंज टेस्ट",
     coreRuleEn:
@@ -393,7 +393,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-36",
     lessonNumber: 36,
     module: "fluency-mastery",
-    level: "intermediate",
+    level: "advanced",
     title: "Extensive Paragraph & Thought Flow Translation",
     hindiTitle: "पूरे पैराग्राफ बोलना और विचारों को जोड़ना (Connectors)",
     coreRuleEn:
@@ -453,7 +453,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-38",
     lessonNumber: 38,
     module: "fluency-mastery",
-    level: "intermediate",
+    level: "advanced",
     title: "Pronunciation & Fluency Flow Checkpoints",
     hindiTitle: "स्वर-संधान, शब्द तनाव (Word Stress) और लयबद्ध उच्चारण",
     coreRuleEn:
@@ -607,7 +607,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-43",
     lessonNumber: 43,
     module: "vocab-drills",
-    level: "beginner",
+    level: "intermediate",
     title: "A–Z Spoken Dictionary (Transitive vs Intransitive & POS)",
     hindiTitle: "A से Z स्पोकन डिक्शनरी (Part of Speech, Transitive/Intransitive सहित)",
     coreRuleEn:
@@ -659,7 +659,7 @@ export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
     id: "topic-45",
     lessonNumber: 45,
     module: "vocab-drills",
-    level: "intermediate",
+    level: "advanced",
     title: "Daily Action Verbs & Conversation Collocations Bank",
     hindiTitle: "दैनिक क्रिया-शब्द और स्वाभाविक Collocations (Make vs Do, Take)",
     coreRuleEn:

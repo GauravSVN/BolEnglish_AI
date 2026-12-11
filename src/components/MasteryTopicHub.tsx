@@ -20,7 +20,7 @@ import {
   VERB_FORMS_BANK,
   WH_FAMILY_BANK,
 } from "@/data/pdf-topics";
-import { PdfModuleId, PdfTopicQuiz } from "@/types/learning";
+import { LearningLevel, PdfModuleId, PdfTopicQuiz } from "@/types/learning";
 import { speakEnglish } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
 
@@ -51,21 +51,46 @@ function formatClockSpoken(hour12: number, minute: number): string {
   return `It is ${60 - minute} minutes to ${hWords[nextHour]}.`;
 }
 
-export function MasteryTopicHub() {
+export function MasteryTopicHub({
+  lockedLevel,
+  initialTopicId,
+}: {
+  lockedLevel?: LearningLevel;
+  initialTopicId?: string;
+} = {}) {
   const { bilingual, recordPracticeSession } = useApp();
+  const [levelFilter, setLevelFilter] = useState<"all" | LearningLevel>(
+    lockedLevel || "all"
+  );
   const [selectedModule, setSelectedModule] = useState<"all" | PdfModuleId>("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [activeTopicId, setActiveTopicId] = useState(ALL_46_TOPICS[0].id);
+  const defaultTopicForLevel = useMemo(
+    () =>
+      ALL_46_TOPICS.find(
+        (t) =>
+          (initialTopicId && t.id === initialTopicId && (!lockedLevel || t.level === lockedLevel)) ||
+          (!initialTopicId && (!lockedLevel || t.level === lockedLevel))
+      ) || ALL_46_TOPICS[0],
+    [lockedLevel, initialTopicId]
+  );
+  const [activeTopicId, setActiveTopicId] = useState(defaultTopicForLevel.id);
   const [stageTab, setStageTab] = useState<"concept" | "drill" | "tools">("concept");
   const [toolTab, setToolTab] = useState<
     "clock" | "soundboard" | "grid" | "tenses" | "modals" | "wh" | "verbs"
   >("clock");
 
-  // Built-in & AI examples / quizzes state
+  // Built-in & AI examples / story explainer / quizzes state
   const [doneTopics, setDoneTopics] = useState<string[]>([]);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [aiTip, setAiTip] = useState("");
   const [aiExamples, setAiExamples] = useState<{ en: string; hi: string }[]>([]);
+  const [storyRound, setStoryRound] = useState(0);
+  const [storyData, setStoryData] = useState<{
+    storyTitle: string;
+    storyText: string;
+    breakdown: string;
+    examples: { en: string; hi: string }[];
+  } | null>(null);
   const [aiQuiz, setAiQuiz] = useState<PdfTopicQuiz[]>([]);
   const [aiQuizAnswers, setAiQuizAnswers] = useState<Record<number, number>>({});
   const [aiLoading, setAiLoading] = useState(false);
@@ -89,9 +114,34 @@ export function MasteryTopicHub() {
     }
   }, []);
 
+  useEffect(() => {
+    if (lockedLevel) {
+      setLevelFilter(lockedLevel);
+    }
+    if (initialTopicId) {
+      const target = ALL_46_TOPICS.find((t) => t.id === initialTopicId);
+      if (target && (!lockedLevel || target.level === lockedLevel)) {
+        setActiveTopicId(target.id);
+      }
+    } else if (lockedLevel) {
+      const firstForLvl = ALL_46_TOPICS.find((t) => t.level === lockedLevel);
+      if (firstForLvl) setActiveTopicId(firstForLvl.id);
+    }
+  }, [lockedLevel, initialTopicId]);
+
+  const effectiveLevel = lockedLevel || levelFilter;
+
+  const levelScopedTopics = useMemo(
+    () =>
+      ALL_46_TOPICS.filter(
+        (t) => effectiveLevel === "all" || t.level === effectiveLevel
+      ),
+    [effectiveLevel]
+  );
+
   const filteredTopics = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return ALL_46_TOPICS.filter((t) => {
+    return levelScopedTopics.filter((t) => {
       if (selectedModule !== "all" && t.module !== selectedModule) return false;
       if (!q) return true;
       return (
@@ -101,18 +151,24 @@ export function MasteryTopicHub() {
         t.coreRuleEn.toLowerCase().includes(q)
       );
     });
-  }, [selectedModule, searchTerm]);
+  }, [levelScopedTopics, selectedModule, searchTerm]);
 
   const activeTopic =
-    ALL_46_TOPICS.find((t) => t.id === activeTopicId) ||
+    filteredTopics.find((t) => t.id === activeTopicId) ||
+    levelScopedTopics.find((t) => t.id === activeTopicId) ||
     filteredTopics[0] ||
+    levelScopedTopics[0] ||
     ALL_46_TOPICS[0];
+
+  const activeIndexInList = filteredTopics.findIndex((t) => t.id === activeTopic.id);
 
   const selectTopic = (id: string) => {
     setActiveTopicId(id);
     setSelectedOption(null);
     setAiTip("");
     setAiExamples([]);
+    setStoryRound(0);
+    setStoryData(null);
     setAiQuiz([]);
     setAiQuizAnswers({});
     const target = ALL_46_TOPICS.find((t) => t.id === id);
@@ -177,6 +233,33 @@ export function MasteryTopicHub() {
     }
   };
 
+  const askAiStoryExample = async () => {
+    const nextRound = storyRound + 1;
+    setStoryRound(nextRound);
+    setAiLoading(true);
+    try {
+      const res = await fetch("/api/topic-coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "story-explain",
+          topicTitle: activeTopic.title,
+          level: activeTopic.level,
+          round: nextRound,
+          bilingual,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.storyText) {
+        setStoryData(data);
+      }
+    } catch {
+      // ignore gracefully
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const generateAiQuiz = async () => {
     setAiLoading(true);
     setAiQuizAnswers({});
@@ -223,41 +306,78 @@ export function MasteryTopicHub() {
   return (
     <div className="space-y-6">
       {/* Header + Progress Counter */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#CED46A]/55 text-[#07553B] dark:bg-[#CED46A]/20 dark:text-[#CED46A]">
-            Interactive 46-Topic Curriculum
-          </span>
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold">
-            Complete Spoken English Mastery Studio
-          </h1>
-          <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
-            {bilingual
-              ? "बिना लंबे पन्ने स्क्रॉल किए सभी 46 टॉपिक्स (उच्चारण, समय, 12 Tenses, Modals, Passive, Causatives, WH-शब्द और AI क्विज़) एक ही इंटरैक्टिव जगह से सीखें!"
-              : "Explore all 46 core topics with audio drills, interactive tools, and AI-powered extra quizzes — zero long textbook scrolling."}
-          </p>
-        </div>
-
-        <div className="surface-card rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0">
-          <div>
-            <p className="text-[11px] font-bold uppercase text-[#3E564D] dark:text-[#9EB5AB]">
-              Topics Completed
-            </p>
-            <p className="font-heading text-xl font-extrabold text-[#07553B] dark:text-[#CED46A]">
-              {doneTopics.length} / {ALL_46_TOPICS.length}
+      {!lockedLevel && (
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#CED46A]/55 text-[#07553B] dark:bg-[#CED46A]/20 dark:text-[#CED46A]">
+              Interactive 46-Topic Curriculum
+            </span>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold">
+              Complete Spoken English Mastery Studio
+            </h1>
+            <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "बिना लंबे पन्ने स्क्रॉल किए सभी 46 टॉपिक्स (उच्चारण, समय, 12 Tenses, Modals, Passive, Causatives, WH-शब्द और AI क्विज़) एक ही इंटरैक्टिव जगह से सीखें!"
+                : "Explore all 46 core topics with audio drills, interactive tools, and AI-powered extra quizzes — zero long textbook scrolling."}
             </p>
           </div>
-          <div className="w-24 h-2.5 rounded-full bg-[#DCE6E0] dark:bg-[#0D2E22] overflow-hidden">
-            <div
-              className="h-full bg-[#07553B] dark:bg-[#CED46A] transition-all"
-              style={{ width: `${Math.round((doneTopics.length / 46) * 100)}%` }}
-            />
+
+          <div className="surface-card rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0">
+            <div>
+              <p className="text-[11px] font-bold uppercase text-[#3E564D] dark:text-[#9EB5AB]">
+                Topics Completed
+              </p>
+              <p className="font-heading text-xl font-extrabold text-[#07553B] dark:text-[#CED46A]">
+                {doneTopics.length} / {ALL_46_TOPICS.length}
+              </p>
+            </div>
+            <div className="w-24 h-2.5 rounded-full bg-[#DCE6E0] dark:bg-[#0D2E22] overflow-hidden">
+              <div
+                className="h-full bg-[#07553B] dark:bg-[#CED46A] transition-all"
+                style={{ width: `${Math.round((doneTopics.length / 46) * 100)}%` }}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Filter Bar + Topic Search (No clutter) */}
+      {/* Filter Bar + Clickable Level Syllabus Jump List */}
       <div className="surface-card rounded-2xl p-4 space-y-3">
+        {!lockedLevel ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-3">
+            <div className="flex flex-wrap gap-1.5">
+              {(["all", "beginner", "intermediate", "advanced"] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setLevelFilter(lvl)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors ${
+                    levelFilter === lvl
+                      ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                      : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                  }`}
+                >
+                  {lvl === "all"
+                    ? `All Levels (${ALL_46_TOPICS.length})`
+                    : `${lvl} (${ALL_46_TOPICS.filter((t) => t.level === lvl).length})`}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+              Click any topic chip below to jump straight in!
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-2.5">
+            <p className="text-xs font-bold text-[#07553B] dark:text-[#CED46A] capitalize">
+              📚 {lockedLevel} Syllabus Topics ({levelScopedTopics.length} Topics — Click any to jump directly)
+            </p>
+            <span className="text-[11px] font-bold text-[#3E564D] dark:text-[#9EB5AB]">
+              Done: {levelScopedTopics.filter((t) => doneTopics.includes(t.id)).length}/{levelScopedTopics.length}
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             <button
@@ -269,7 +389,7 @@ export function MasteryTopicHub() {
                   : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
               }`}
             >
-              All ({ALL_46_TOPICS.length})
+              All ({levelScopedTopics.length})
             </button>
             {PDF_MODULES.map((m) => (
               <button
@@ -299,8 +419,14 @@ export function MasteryTopicHub() {
           </div>
         </div>
 
-        {/* Horizontal Compact Topic Chip Scroller — Zero Page Scroll! */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {/* Clickable Level Topic List (Compact wrapped grid when in a course track, crisp horizontal scroller on Mastery) */}
+        <div
+          className={
+            lockedLevel
+              ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1"
+              : "flex items-center gap-2 overflow-x-auto pb-1"
+          }
+        >
           {filteredTopics.map((topic) => {
             const isSelected = topic.id === activeTopic.id;
             const isDone = doneTopics.includes(topic.id);
@@ -461,33 +587,53 @@ export function MasteryTopicHub() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                disabled={aiLoading}
-                onClick={askAiMoreExamples}
-                className="px-4 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-2 shadow-sm disabled:opacity-60"
-              >
-                <Sparkles className="w-4 h-4" />
-                {aiLoading ? "AI Generating..." : "Generate More AI Examples & Tip"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={aiLoading}
+                  onClick={askAiStoryExample}
+                  className="px-4 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-2 shadow-sm disabled:opacity-60"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {aiLoading
+                    ? "Writing Story..."
+                    : storyRound > 0
+                    ? bilingual
+                      ? "📖 नई कहानी से फिर से समझें (Next Story)"
+                      : "📖 Explain Again with Another Story"
+                    : bilingual
+                    ? "📖 आसान कहानी व उदाहरण से समझें (AI)"
+                    : "📖 Explain with a Story Example (AI)"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={aiLoading}
+                  onClick={askAiMoreExamples}
+                  className="px-3.5 py-2.5 rounded-xl nested-box text-[#07553B] dark:text-[#CED46A] text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  More Examples
+                </button>
+              </div>
 
               <div className="flex items-center gap-2">
-                {activeTopic.lessonNumber > 1 && (
+                {activeIndexInList > 0 && (
                   <button
                     type="button"
                     onClick={() =>
-                      selectTopic(`topic-${activeTopic.lessonNumber - 1}`)
+                      selectTopic(filteredTopics[activeIndexInList - 1].id)
                     }
                     className="px-3 py-2 rounded-xl nested-box text-xs font-bold"
                   >
                     ← Prev Topic
                   </button>
                 )}
-                {activeTopic.lessonNumber < 46 && (
+                {activeIndexInList >= 0 && activeIndexInList < filteredTopics.length - 1 && (
                   <button
                     type="button"
                     onClick={() =>
-                      selectTopic(`topic-${activeTopic.lessonNumber + 1}`)
+                      selectTopic(filteredTopics[activeIndexInList + 1].id)
                     }
                     className="px-3 py-2 rounded-xl nested-box text-xs font-bold text-[#07553B] dark:text-[#CED46A]"
                   >
@@ -496,6 +642,48 @@ export function MasteryTopicHub() {
                 )}
               </div>
             </div>
+
+            {storyData && (
+              <div className="nested-box rounded-2xl p-4 space-y-3 border-2 border-[#07553B]/35 dark:border-[#CED46A]/45">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <p className="text-xs font-bold text-[#07553B] dark:text-[#CED46A]">
+                    📖 {storyData.storyTitle}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => speakEnglish(storyData.storyText, 0.85)}
+                    className="px-2.5 py-1 rounded-lg sub-box text-[11px] font-bold inline-flex items-center gap-1"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" /> Hear Story (Slow)
+                  </button>
+                </div>
+                <p className="text-sm leading-relaxed">{storyData.storyText}</p>
+                <p className="text-xs font-semibold text-[#07553B] dark:text-[#CED46A] bg-[#CED46A]/25 dark:bg-[#CED46A]/10 rounded-xl p-3">
+                  💡 {storyData.breakdown}
+                </p>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {storyData.examples?.map((ex, i) => (
+                    <div key={i} className="sub-box rounded-xl p-3 flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold">{ex.en}</p>
+                        {bilingual && (
+                          <p className="text-[11px] font-hindi text-[#3E564D] dark:text-[#9EB5AB] mt-0.5">
+                            {ex.hi}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => speakEnglish(ex.en, 0.9)}
+                        className="p-1.5 rounded-lg nested-box shrink-0"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {(aiTip || aiExamples.length > 0) && (
               <div className="nested-box rounded-2xl p-4 space-y-3 border border-[#07553B]/30 dark:border-[#CED46A]/40">

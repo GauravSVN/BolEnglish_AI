@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-type CoachMode = "explain" | "quiz" | "dictionary" | "story-check";
+type CoachMode = "explain" | "quiz" | "dictionary" | "story-check" | "story-explain";
 
 interface TopicCoachRequest {
   mode: CoachMode;
   topicTitle?: string;
+  level?: string;
+  round?: number;
   query?: string;
   userSpeech?: string;
   storyTitle?: string;
@@ -186,6 +188,73 @@ Return ONLY valid JSON:
           ? "बहुत बढ़िया प्रयास! अब इसे 0.75x शांत गति में एक बार और ज़ोर से बोलकर दोहराएं।"
           : "Great effort! Read your polished lines aloud slowly once more to lock in fluency.",
         provider: "offline-coach",
+      });
+    }
+
+    if (mode === "story-explain") {
+      const topicTitle = body.topicTitle || "Spoken English Rule";
+      const level = body.level || "beginner";
+      const round = Number(body.round || 1);
+      const settings = [
+        "At a College Canteen / Tea Stall",
+        "Buying Train Tickets at a Station",
+        "First Day Talking to a New Neighbour",
+        "Ordering Food & Explaining a Mistake",
+        "Helping a Younger Brother with Homework",
+        "At a Clothing Shop Asking for Exchange",
+      ];
+      const scene = settings[(round - 1) % settings.length];
+
+      const prompt = `You are a very patient, encouraging Spoken English tutor teaching a ${level} learner (especially if beginner, avoid heavy technical jargon and explain from scratch cleanly!).
+Topic: "${topicTitle}"
+Setting for this NEW Story #${round}: "${scene}".
+Create a short, relatable 3-sentence mini-story set in "${scene}" showing this exact concept naturally in real life, explain WHY the English phrasing works in simple terms, and provide 3 easy everyday example sentences.
+${bilingual ? "Write storyText in English first, then breakdown in simple Hinglish/Hindi, and include Hindi translations in examples." : "Keep storyText, breakdown, and all tips in 100% pure clear English (still populate examples[].hi with standard Hindi for schema)."}
+Return ONLY valid JSON:
+{
+  "storyTitle": "Short catchy title including scene",
+  "storyText": "3-4 sentence relatable mini-story illustrating the rule naturally",
+  "breakdown": "Simple beginner-friendly 2-sentence explanation of why this rule works in the story",
+  "examples": [
+    { "en": "Simple sentence from or matching the story", "hi": "Natural Hindi translation" }
+  ]
+}`;
+      const llm = await callLlmJson(prompt);
+      if (llm && llm.data.storyText) {
+        return NextResponse.json({
+          ...llm.data,
+          provider: llm.provider,
+        });
+      }
+
+      const fallbackStories = [
+        {
+          storyTitle: `${scene}: Step-by-Step Story #${round}`,
+          storyText: `Suppose Aarav meets a friend at the station and wants to speak about "${topicTitle}" without translating word-by-word. Instead of freezing, he starts with one calm 6-word anchor sentence, pauses gently, and adds one follow-up detail.`,
+          breakdown: bilingual
+            ? `रटने के बजाय इस छोटी स्थिति को याद रखें: पहले आसान Subject + Action बोलें, फिर समय या जगह जोड़ें। जब आप एक ही नियम को अलग-अलग कहानियों में देखते हैं तो झिझक खत्म हो जाती है।`
+            : `Remember the scene instead of dry theory: start cleanly with Subject + Action, then add time or detail. Seeing the same pattern inside new stories makes recall automatic.`,
+          examples: [
+            { en: "Excuse me, could you guide me calmly through this step?", hi: "माफ़ कीजिए, क्या आप मुझे शांति से यह कदम समझा सकते हैं?" },
+            { en: "I am practicing slowly today so I sound clear tomorrow.", hi: "मैं आज धीरे-धीरे अभ्यास कर रहा हूँ ताकि कल साफ़ बोल सकूँ।" },
+            { en: "Once you use this twice in a story, it sticks naturally.", hi: "जब आप इसे कहानी में दो बार बोलते हैं, तो यह अपने आप याद रह जाता है।" },
+          ],
+        },
+        {
+          storyTitle: `Everyday Shop Story (#${round}): Real Life Practice`,
+          storyText: `Imagine Riya is exchanging a shirt at a shop while practicing "${topicTitle}". She listens patiently, picks the right simple phrasing, and gets her exchange done with a smile.`,
+          breakdown: bilingual
+            ? `जब आप किसी असली बातचीत (जैसे दुकान या घर) की कल्पना करके वाक्य बनाते हैं, तो दिमाग को नियम याद करने में ज़ोर नहीं पड़ता।`
+            : `Imagining a real errand like shopping anchors grammar inside natural muscle memory instead of abstract rules.`,
+          examples: [
+            { en: "Could I please exchange this size for a medium one?", hi: "क्या मैं कृपया इसे मीडियम साइज से बदल सकती हूँ?" },
+            { en: "Thank you for explaining it so patiently to me!", hi: "मुझे इतने धैर्य से समझाने के लिए धन्यवाद!" },
+          ],
+        },
+      ];
+      return NextResponse.json({
+        ...fallbackStories[(round - 1) % fallbackStories.length],
+        provider: "story-fallback",
       });
     }
 

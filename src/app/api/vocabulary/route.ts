@@ -120,6 +120,7 @@ function sanitizeCards(
       id: `ai-voc-${stamp}-${i}-${Math.random().toString(36).slice(2, 6)}`,
       level,
       category: String(row.category || "Daily Use").trim(),
+      partOfSpeech: String(row.partOfSpeech || "").trim() || undefined,
       phrase,
       phonetic: String(row.phonetic || "/spəʊkən ˈɪŋɡlɪʃ/").trim(),
       meaning: String(
@@ -163,6 +164,7 @@ Return ONLY valid JSON:
     {
       "level": "beginner" | "intermediate" | "advanced",
       "category": "2-word label like Daily Phrase, Workplace, Idiom, Power Verb",
+      "partOfSpeech": "Exact grammatical section: Noun | Verb | Adjective | Adverb | Phrasal Verb | Idiom / Expression",
       "phrase": "natural spoken English phrase or word",
       "phonetic": "/IPA pronunciation/",
       "meaning": "1 crisp English definition",

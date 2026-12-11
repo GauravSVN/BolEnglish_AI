@@ -1,39 +1,50 @@
 "use client";
 
-import { useState, use } from "react";
+import { Suspense, useEffect, useState, use } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import { CheckCircle2, Sparkles } from "lucide-react";
 import { LESSONS, LEVEL_METADATA } from "@/data/curriculum";
 import { DIALOGUES } from "@/data/dialogues";
+import { ALL_46_TOPICS } from "@/data/pdf-topics";
 import { LearningLevel } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
 import { ShadowingPlayer } from "@/components/ShadowingPlayer";
 import { DialoguePractice } from "@/components/DialoguePractice";
 import { StorytellingStudio } from "@/components/StorytellingStudio";
+import { MasteryTopicHub } from "@/components/MasteryTopicHub";
 import { STORY_PASSAGES } from "@/data/pdf-stories-interviews";
 import { useApp } from "@/context/AppContext";
 
 const VALID_LEVELS: LearningLevel[] = ["beginner", "intermediate", "advanced"];
 
-export default function CourseLevelPage({
-  params,
-}: {
-  params: Promise<{ level: string }>;
-}) {
-  const { level: rawLevel } = use(params);
-  if (!VALID_LEVELS.includes(rawLevel as LearningLevel)) {
-    notFound();
-  }
+type CourseTab = "topics" | "lessons" | "dialogues" | "stories";
 
-  const level = rawLevel as LearningLevel;
+function CourseLevelInner({ level }: { level: LearningLevel }) {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab") as CourseTab | null;
+  const topicParam = searchParams.get("topic") || undefined;
+
   const { bilingual, student, completeLesson } = useApp();
   const trackLessons = LESSONS.filter((l) => l.level === level);
   const trackDialogues = DIALOGUES.filter((d) => d.level === level);
-  const [courseMode, setCourseMode] = useState<"lessons" | "dialogues" | "stories">("lessons");
+  const levelTopicsCount = ALL_46_TOPICS.filter((t) => t.level === level).length;
+  const [courseMode, setCourseMode] = useState<CourseTab>(
+    tabParam && ["topics", "lessons", "dialogues", "stories"].includes(tabParam)
+      ? tabParam
+      : "topics"
+  );
   const [selectedId, setSelectedId] = useState(trackLessons[0]?.id ?? "");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (tabParam && ["topics", "lessons", "dialogues", "stories"].includes(tabParam)) {
+      setCourseMode(tabParam);
+    } else if (topicParam) {
+      setCourseMode("topics");
+    }
+  }, [tabParam, topicParam]);
 
   const activeLesson =
     trackLessons.find((l) => l.id === selectedId) ?? trackLessons[0];
@@ -69,7 +80,17 @@ export default function CourseLevelPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start">
-          <div className="surface-card inline-flex p-1.5 rounded-xl gap-1">
+          <div className="surface-card inline-flex flex-wrap p-1.5 rounded-xl gap-1">
+            <button
+              onClick={() => setCourseMode("topics")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${
+                courseMode === "topics"
+                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                  : "text-[#3E564D] dark:text-[#9EB5AB]"
+              }`}
+            >
+              Syllabus Topics ({levelTopicsCount})
+            </button>
             <button
               onClick={() => setCourseMode("lessons")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold ${
@@ -78,7 +99,7 @@ export default function CourseLevelPage({
                   : "text-[#3E564D] dark:text-[#9EB5AB]"
               }`}
             >
-              Daily Lessons ({trackLessons.length})
+              Daily Path ({trackLessons.length})
             </button>
             <button
               onClick={() => setCourseMode("dialogues")}
@@ -88,7 +109,7 @@ export default function CourseLevelPage({
                   : "text-[#3E564D] dark:text-[#9EB5AB]"
               }`}
             >
-              Real-Life Dialogues ({trackDialogues.length})
+              Dialogues ({trackDialogues.length})
             </button>
             <button
               onClick={() => setCourseMode("stories")}
@@ -98,7 +119,7 @@ export default function CourseLevelPage({
                   : "text-[#3E564D] dark:text-[#9EB5AB]"
               }`}
             >
-              Stories & Listening ({STORY_PASSAGES.length})
+              Stories ({STORY_PASSAGES.length})
             </button>
           </div>
 
@@ -120,7 +141,9 @@ export default function CourseLevelPage({
         </div>
       </div>
 
-      {courseMode === "dialogues" ? (
+      {courseMode === "topics" ? (
+        <MasteryTopicHub lockedLevel={level} initialTopicId={topicParam} />
+      ) : courseMode === "dialogues" ? (
         <DialoguePractice dialogues={trackDialogues} />
       ) : courseMode === "stories" ? (
         <StorytellingStudio />
@@ -265,5 +288,22 @@ export default function CourseLevelPage({
       </div>
       )}
     </div>
+  );
+}
+
+export default function CourseLevelPage({
+  params,
+}: {
+  params: Promise<{ level: string }>;
+}) {
+  const { level: rawLevel } = use(params);
+  if (!VALID_LEVELS.includes(rawLevel as LearningLevel)) {
+    notFound();
+  }
+  const level = rawLevel as LearningLevel;
+  return (
+    <Suspense fallback={<div className="surface-card rounded-2xl p-8 text-sm">Loading syllabus...</div>}>
+      <CourseLevelInner level={level} />
+    </Suspense>
   );
 }

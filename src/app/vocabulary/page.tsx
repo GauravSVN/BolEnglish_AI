@@ -12,6 +12,7 @@ import {
   mergeVocabPool,
 } from "@/data/vocabulary";
 import { FlashcardDeck } from "@/components/FlashcardDeck";
+import { FreeDictionaryBox } from "@/components/FreeDictionaryBox";
 import { VocabDictionaryStudio } from "@/components/VocabDictionaryStudio";
 import { useApp } from "@/context/AppContext";
 import { FlashcardItem, LearningLevel } from "@/types/learning";
@@ -203,6 +204,8 @@ export default function VocabularyPage() {
           </div>
         </div>
       </div>
+
+      <FreeDictionaryBox />
 
       <div className="grid md:grid-cols-2 gap-8 items-start">
         <FlashcardDeck
