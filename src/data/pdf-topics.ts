@@ -1,4 +1,4 @@
-import { PdfModuleId, PdfTopicEntry } from "@/types/learning";
+import { PdfModuleId, PdfTopicEntry, SpokenSkill } from "@/types/learning";
 import { PDF_TOPICS_PART1 } from "@/data/pdf-topics-part1";
 import {
   PDF_TOPICS_PART2,
@@ -13,6 +13,109 @@ export const ALL_46_TOPICS: PdfTopicEntry[] = [
   ...PDF_TOPICS_PART1,
   ...PDF_TOPICS_PART2,
 ];
+
+export const LSRW_PILLARS: {
+  id: SpokenSkill;
+  icon: string;
+  label: string;
+  hindiLabel: string;
+  goldenRuleEn: string;
+  goldenRuleHi: string;
+}[] = [
+  {
+    id: "listening",
+    icon: "🎧",
+    label: "Listening Rules",
+    hindiLabel: "सुनने का नियम (Listening)",
+    goldenRuleEn:
+      "Train your ear at 0.75x then 1.0x speed: catch sound contrasts ('s' vs 'sh', 'the' vs 'thee'), stress words, and short meaning chunks instead of translating every word.",
+    goldenRuleHi:
+      "हर शब्द का अनुवाद करने के बजाय पूरे वाक्यांश (chunks) सुनने की आदत डालें — 0.75x धीमी स्पीड से शुरू करें और उच्चारण का अंतर पकड़ें।",
+  },
+  {
+    id: "speaking",
+    icon: "🎙️",
+    label: "Speaking Rules",
+    hindiLabel: "बोलने का नियम (Speaking)",
+    goldenRuleEn:
+      "Follow Subject + Action + Object cleanly with spoken helpers (Is/Was/Will, Can/Should, There/It takes, Let) — use short fillers ('To be honest') instead of freezing.",
+    goldenRuleHi:
+      "सीधा ढाँचा बोलें: Subject + Helping Verb + Action + Object। रटने के बजाय छोटे वाक्यों और स्मार्ट Fillers ('Actually', 'In my opinion') से बिना अटके बोलें।",
+  },
+  {
+    id: "reading",
+    icon: "📖",
+    label: "Reading Rules",
+    hindiLabel: "पढ़ने व उच्चारण का नियम (Reading)",
+    goldenRuleEn:
+      "Read aloud daily with correct letter sounds (C -> /s/ or /k/, G -> /j/ or /g/, -tion -> /shun/), silent letters (honest, know), and brief comma pauses.",
+    goldenRuleHi:
+      "सही ध्वनि नियमों (C, G, TH, -tion और साइलेंट अक्षर) के साथ ज़ोर से पढ़ें और कॉमा (,) पर हल्का विराम देकर स्वाभाविक लय बनाएं।",
+  },
+  {
+    id: "writing",
+    icon: "✍️",
+    label: "Writing Rules",
+    hindiLabel: "लिखने का नियम (Writing)",
+    goldenRuleEn:
+      "Write crisp daily messages, leave notes, and replies: drop redundancies ('return' not 'return back', 'discuss' not 'discuss about'), use clean punctuation, and pick the right confusing-word spelling.",
+    goldenRuleHi:
+      "ईमेल, चैट या नोट्स साफ़ व सटीक लिखें — 'return back' या 'discuss about' जैसी अनावश्यक गलतियाँ हटाएं और सही Tense व Punctuation लगाएं।",
+  },
+];
+
+export const TOPIC_SKILL_MAP: Record<number, SpokenSkill> = {
+  1: "speaking",
+  2: "writing",
+  3: "speaking",
+  4: "reading",
+  5: "speaking",
+  6: "reading",
+  7: "writing",
+  8: "reading",
+  9: "reading",
+  10: "writing",
+  11: "listening",
+  12: "writing",
+  13: "reading",
+  14: "speaking",
+  15: "speaking",
+  16: "speaking",
+  17: "speaking",
+  18: "speaking",
+  19: "speaking",
+  20: "writing",
+  21: "speaking",
+  22: "speaking",
+  23: "speaking",
+  24: "listening",
+  25: "speaking",
+  26: "speaking",
+  27: "listening",
+  28: "reading",
+  29: "writing",
+  30: "writing",
+  31: "speaking",
+  32: "writing",
+  33: "writing",
+  34: "writing",
+  35: "writing",
+  36: "reading",
+  37: "speaking",
+  38: "listening",
+  39: "listening",
+  40: "reading",
+  41: "speaking",
+  42: "speaking",
+  43: "reading",
+  44: "listening",
+  45: "listening",
+  46: "speaking",
+};
+
+export function getTopicSkill(topic: PdfTopicEntry): SpokenSkill {
+  return TOPIC_SKILL_MAP[topic.lessonNumber] || "speaking";
+}
 
 export const PDF_MODULES: {
   id: PdfModuleId;

@@ -131,6 +131,8 @@ export type FunGameType =
   | "sentence-correction"
   | "idioms-match";
 
+export type SpokenSkill = "listening" | "speaking" | "reading" | "writing";
+
 export type PdfModuleId =
   | "foundations"
   | "parts-of-speech"

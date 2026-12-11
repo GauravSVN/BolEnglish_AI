@@ -21,17 +21,17 @@ const GUIDE_ITEMS = [
   },
   {
     icon: "🧠",
-    title: "3. Complete 46-Topic Interactive Mastery Studio",
+    title: "3. 46 Spoken Rules Hub (Listening, Speaking, Reading, Writing)",
     href: "/mastery",
-    en: "Master all 46 core topics without scrolling long pages — Clock reader, Soundboard, Position Grid, 12 Tenses Matrix, 19 Modals, 75 WH Words & AI Quizzes.",
-    hi: "बिना लंबे पन्ने स्क्रॉल किए सभी 46 टॉपिक्स सीखें — घड़ी समय, उच्चारण साउंडबोर्ड, क्लासरूम ग्रिड, 12 Tenses, 19 Modals और AI क्विज़।",
+    en: "Filter all 46 practical rules by Listening, Speaking, Reading, or Writing — with Clock reader, Soundboard, Position Grid, Tenses, Modals & AI Story Examples.",
+    hi: "सभी 46 व्यावहारिक नियम Listening, Speaking, Reading और Writing के हिसाब से फ़िल्टर करें — AI हर नियम को बार-बार नई कहानी से भी समझाता है।",
   },
   {
     icon: "🎙️",
-    title: "4. AI Lab, 12 Mock Interviews & Extempore",
+    title: "4. AI Lab: Speaking, Voice Call, Reading, Writing & Interviews",
     href: "/practice-lab",
-    en: "Practice mic Roleplays, Hands-Free Voice Call, Pronunciation check, 12 HR/BPO Interviews + Extempore Word-Chain, or Custom Goal Packs.",
-    hi: "माइक से AI बातचीत, Voice Call, Pronunciation, 12 असली इंटरव्यू व Extempore गेम, या कस्टम जॉब पैक आज़माएं।",
+    en: "Practice Speaking via mic, Hands-Free Voice Call, Reading Aloud pronunciation check, Daily Writing Rules Coach, 12 Interviews + Extempore Word-Chain.",
+    hi: "माइक से Speaking, Voice Call, Reading उच्चारण चेक, Daily Writing Coach, और 12 असली इंटरव्यू व Extempore अभ्यास करें।",
   },
   {
     icon: "🃏",

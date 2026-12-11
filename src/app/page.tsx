@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Volume2, Mic, Headphones, BookOpen, Flame } from "lucide-react";
+import { Volume2, Mic, Headphones, BookOpen, PenTool } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { LEVEL_METADATA } from "@/data/curriculum";
 import { LevelBadge } from "@/components/LevelBadge";
@@ -186,56 +186,80 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4 Student Pillars */}
-      <section className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Link
-          href="/practice-lab"
-          className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
-        >
-          <Mic className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
-          <h4 className="font-heading font-bold text-sm">AI Voice Partner</h4>
-          <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            {bilingual
-              ? "Bina dare mic par bolein, instant gentle correction paayein."
-              : "Speak freely on the mic and get instant, encouraging corrections."}
-          </p>
-        </Link>
-        <Link
-          href="/courses"
-          className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
-        >
-          <Headphones className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
-          <h4 className="font-heading font-bold text-sm">Listen &amp; Shadow</h4>
-          <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            {bilingual
-              ? "0.75x slow aur 1.0x normal audio sun kar saath-saath bolein."
-              : "Listen at 0.75x slow or 1.0x normal speed and repeat aloud."}
-          </p>
-        </Link>
-        <Link
-          href="/vocabulary"
-          className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
-        >
-          <BookOpen className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
-          <h4 className="font-heading font-bold text-sm">Smart Flashcards</h4>
-          <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            {bilingual
-              ? "Roz ke 5–10 daily phrases, phonetics aur English + Hindi meaning ke saath."
-              : "Learn 5–10 daily phrases with phonetics and clear English meanings."}
-          </p>
-        </Link>
-        <Link
-          href="/dashboard"
-          className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
-        >
-          <Flame className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
-          <h4 className="font-heading font-bold text-sm">Streaks &amp; Daily Path</h4>
-          <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
-            {bilingual
-              ? "Sirf 15 min/day ka clear roadmap taaki aap beech mein na chhodein."
-              : "A focused 15 min/day roadmap so you stay consistent effortlessly."}
-          </p>
-        </Link>
+      {/* 4 Spoken English LSRW Pillars: Listening, Speaking, Reading, Writing */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 className="font-heading text-xl sm:text-2xl font-bold">
+              Master All 4 Spoken Rules: Listening, Speaking, Reading &amp; Writing
+            </h2>
+            <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "सिर्फ़ रटने के नियम नहीं — बोलने, सुनने, पढ़ने और लिखने के चारों व्यावहारिक स्पोकन नियम एक साथ अभ्यास करें।"
+                : "Practical everyday communication rules built strictly around Listening, Speaking, Reading, and Writing."}
+            </p>
+          </div>
+          <Link
+            href="/mastery"
+            className="text-sm font-bold text-[#07553B] dark:text-[#CED46A] hover:underline"
+          >
+            Open All 46 Spoken Rules →
+          </Link>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Link
+            href="/mastery?skill=listening"
+            className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
+          >
+            <Headphones className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
+            <h4 className="font-heading font-bold text-sm">🎧 Listening Rules</h4>
+            <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "0.75x धीमी और 1.0x सामान्य स्पीड में शब्द ध्वनि व वाक्य पैटर्न सुनकर समझें।"
+                : "Master ear training at 0.75x / 1.0x speed, vowel-consonant sounds, and story comprehension."}
+            </p>
+          </Link>
+
+          <Link
+            href="/practice-lab"
+            className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
+          >
+            <Mic className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
+            <h4 className="font-heading font-bold text-sm">🎙️ Speaking Rules</h4>
+            <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "12 Tenses, Modals, Question Tags और Live AI Partner के साथ बिना झिझक बोलें।"
+                : "Speak naturally with core spoken grammar formulas, polite starters, and 24/7 AI voice coach."}
+            </p>
+          </Link>
+
+          <Link
+            href="/mastery?skill=reading"
+            className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
+          >
+            <BookOpen className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
+            <h4 className="font-heading font-bold text-sm">📖 Reading &amp; Sound Rules</h4>
+            <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "C/G/TH/S-SH उच्चारण नियम, शब्द भेद और स्पष्ट लय के साथ ज़ोर से पढ़ना सीखें।"
+                : "Learn phonics rules (C, G, S/SH, silent letters), word stress, and smooth reading aloud flow."}
+            </p>
+          </Link>
+
+          <Link
+            href="/practice-lab?mode=writing"
+            className="surface-card rounded-2xl p-5 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-all space-y-2"
+          >
+            <PenTool className="w-6 h-6 text-[#07553B] dark:text-[#CED46A]" />
+            <h4 className="font-heading font-bold text-sm">✍️ Writing Rules Coach</h4>
+            <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "मैसेज, ईमेल व रोज़ के वाक्य लिखें — AI तुरंत दोहराव व ग्रामर सुधार कर देगा।"
+                : "Write daily messages or notes and get instant AI fixes removing common errors & redundancies."}
+            </p>
+          </Link>
+        </div>
       </section>
     </div>
   );

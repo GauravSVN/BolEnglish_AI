@@ -13,14 +13,16 @@ import {
 } from "lucide-react";
 import {
   ALL_46_TOPICS,
+  LSRW_PILLARS,
   MODALS_MATRIX,
   PDF_MODULES,
   PRONUNCIATION_SOUNDBOARD,
   TENSE_MATRIX,
   VERB_FORMS_BANK,
   WH_FAMILY_BANK,
+  getTopicSkill,
 } from "@/data/pdf-topics";
-import { LearningLevel, PdfModuleId, PdfTopicQuiz } from "@/types/learning";
+import { LearningLevel, PdfModuleId, PdfTopicQuiz, SpokenSkill } from "@/types/learning";
 import { speakEnglish } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
 
@@ -54,13 +56,18 @@ function formatClockSpoken(hour12: number, minute: number): string {
 export function MasteryTopicHub({
   lockedLevel,
   initialTopicId,
+  initialSkill,
 }: {
   lockedLevel?: LearningLevel;
   initialTopicId?: string;
+  initialSkill?: SpokenSkill;
 } = {}) {
   const { bilingual, recordPracticeSession } = useApp();
   const [levelFilter, setLevelFilter] = useState<"all" | LearningLevel>(
     lockedLevel || "all"
+  );
+  const [skillFilter, setSkillFilter] = useState<"all" | SpokenSkill>(
+    initialSkill || "all"
   );
   const [selectedModule, setSelectedModule] = useState<"all" | PdfModuleId>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -129,6 +136,12 @@ export function MasteryTopicHub({
     }
   }, [lockedLevel, initialTopicId]);
 
+  useEffect(() => {
+    if (initialSkill) {
+      setSkillFilter(initialSkill);
+    }
+  }, [initialSkill]);
+
   const effectiveLevel = lockedLevel || levelFilter;
 
   const levelScopedTopics = useMemo(
@@ -142,6 +155,7 @@ export function MasteryTopicHub({
   const filteredTopics = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return levelScopedTopics.filter((t) => {
+      if (skillFilter !== "all" && getTopicSkill(t) !== skillFilter) return false;
       if (selectedModule !== "all" && t.module !== selectedModule) return false;
       if (!q) return true;
       return (
@@ -151,7 +165,7 @@ export function MasteryTopicHub({
         t.coreRuleEn.toLowerCase().includes(q)
       );
     });
-  }, [levelScopedTopics, selectedModule, searchTerm]);
+  }, [levelScopedTopics, skillFilter, selectedModule, searchTerm]);
 
   const activeTopic =
     filteredTopics.find((t) => t.id === activeTopicId) ||
@@ -378,6 +392,51 @@ export function MasteryTopicHub({
           </div>
         )}
 
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-2.5">
+          <button
+            type="button"
+            onClick={() => setSkillFilter("all")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+              skillFilter === "all"
+                ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+            }`}
+          >
+            All Spoken Skills (LSRW)
+          </button>
+          {LSRW_PILLARS.map((pillar) => (
+            <button
+              key={pillar.id}
+              type="button"
+              onClick={() => setSkillFilter(pillar.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                skillFilter === pillar.id
+                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                  : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+              }`}
+            >
+              {pillar.icon} {pillar.label}
+            </button>
+          ))}
+        </div>
+
+        {skillFilter !== "all" && (() => {
+          const activePillar = LSRW_PILLARS.find((p) => p.id === skillFilter);
+          if (!activePillar) return null;
+          return (
+            <div className="sub-box rounded-xl px-4 py-2.5 text-xs space-y-0.5">
+              <p className="font-bold text-[#07553B] dark:text-[#CED46A]">
+                {activePillar.icon} {activePillar.label}: {activePillar.goldenRuleEn}
+              </p>
+              {bilingual && (
+                <p className="font-hindi text-[#3E564D] dark:text-[#9EB5AB]">
+                  {activePillar.goldenRuleHi}
+                </p>
+              )}
+            </div>
+          );
+        })()}
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             <button
@@ -463,6 +522,9 @@ export function MasteryTopicHub({
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold nested-box capitalize">
                 {activeTopic.level}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#07553B]/10 text-[#07553B] dark:bg-[#CED46A]/15 dark:text-[#CED46A] uppercase">
+                {getTopicSkill(activeTopic)}
               </span>
             </div>
             <h2 className="font-heading text-xl sm:text-2xl font-bold">

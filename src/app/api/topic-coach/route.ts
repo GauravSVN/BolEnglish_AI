@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
-type CoachMode = "explain" | "quiz" | "dictionary" | "story-check" | "story-explain";
+type CoachMode =
+  | "explain"
+  | "quiz"
+  | "dictionary"
+  | "story-check"
+  | "story-explain"
+  | "writing-check";
 
 interface TopicCoachRequest {
   mode: CoachMode;
@@ -188,6 +194,45 @@ Return ONLY valid JSON:
           ? "बहुत बढ़िया प्रयास! अब इसे 0.75x शांत गति में एक बार और ज़ोर से बोलकर दोहराएं।"
           : "Great effort! Read your polished lines aloud slowly once more to lock in fluency.",
         provider: "offline-coach",
+      });
+    }
+
+    if (mode === "writing-check") {
+      const userWriting = (body.userSpeech || "").trim();
+      if (!userWriting) {
+        return NextResponse.json({ error: "Please write at least one sentence to check." }, { status: 400 });
+      }
+      const prompt = `You are a practical English Writing & Spoken Grammar Coach for learners.
+Review this learner's written message, note, or sentence: "${userWriting}"
+Focus strictly on practical English Writing & Spoken rules (tense agreement, dropping Indian-English redundancies like 'return back'/'discuss about', prepositions, punctuation, natural phrasing).
+${bilingual ? "Write hindiTip in clear, helpful Hinglish." : "Write hindiTip purely in clear English without any Hindi/Hinglish."}
+Return ONLY valid JSON:
+{
+  "score": 8,
+  "correctedVersion": "Clean, natural daily written/spoken English version",
+  "ruleApplied": "1-sentence concise explanation of the core English writing/spoken rule fixed or praised",
+  "hindiTip": "1-sentence encouraging practical tip"
+}`;
+      const llm = await callLlmJson(prompt);
+      if (llm) {
+        return NextResponse.json({ ...llm.data, provider: llm.provider });
+      }
+      const cleaned = userWriting
+        .replace(/\breturn back\b/gi, "return")
+        .replace(/\bdiscuss about\b/gi, "discuss")
+        .replace(/\border for\b/gi, "order")
+        .replace(/\bcousin (brother|sister)\b/gi, "cousin");
+      return NextResponse.json({
+        score: cleaned === userWriting ? 8 : 7,
+        correctedVersion: cleaned,
+        ruleApplied:
+          cleaned === userWriting
+            ? "Clear daily sentence! Keep punctuation, tense, and Subject + Verb order tight."
+            : "Removed redundant extra prepositions/words ('return back' -> 'return', 'discuss about' -> 'discuss').",
+        hindiTip: bilingual
+          ? "साफ़ और सीधे शब्दों में लिखें — बिना ज़रूरी दोहराव हटाने से वाक्य तुरंत प्रोफेशनल लगता है।"
+          : "Keep sentences concise and drop extra filler words for crisp daily writing.",
+        provider: "offline-writing-coach",
       });
     }
 

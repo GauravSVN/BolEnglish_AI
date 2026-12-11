@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Mic,
   MicOff,
@@ -17,6 +18,7 @@ import {
 import { LearningLevel } from "@/types/learning";
 import { speakEnglish, stopSpeaking } from "@/lib/speech";
 import { MockInterviewStudio } from "@/components/MockInterviewStudio";
+import { WritingCoachPanel } from "@/components/WritingCoachPanel";
 import { useApp } from "@/context/AppContext";
 
 interface ChatTurn {
@@ -125,11 +127,33 @@ function countFillerWords(text: string): number {
   return matches ? matches.length : 0;
 }
 
-export default function PracticeLabPage() {
+type LabModeType =
+  | "chat"
+  | "call"
+  | "pronunciation"
+  | "writing"
+  | "interviews"
+  | "custom";
+
+function PracticeLabInner() {
+  const searchParams = useSearchParams();
+  const modeParam = searchParams.get("mode") as LabModeType | null;
   const { bilingual, recordPracticeSession } = useApp();
-  const [labMode, setLabMode] = useState<
-    "chat" | "call" | "pronunciation" | "interviews" | "custom"
-  >("chat");
+  const [labMode, setLabMode] = useState<LabModeType>(
+    modeParam &&
+      ["chat", "call", "pronunciation", "writing", "interviews", "custom"].includes(modeParam)
+      ? modeParam
+      : "chat"
+  );
+
+  useEffect(() => {
+    if (
+      modeParam &&
+      ["chat", "call", "pronunciation", "writing", "interviews", "custom"].includes(modeParam)
+    ) {
+      setLabMode(modeParam);
+    }
+  }, [modeParam]);
   const [scenarioKey, setScenarioKey] = useState("interview");
   const [level, setLevel] = useState<LearningLevel>("intermediate");
   const [messages, setMessages] = useState<ChatTurn[]>([
@@ -532,9 +556,10 @@ export default function PracticeLabPage() {
       {/* Mode Switcher Bar */}
       <div className="surface-card inline-flex flex-wrap p-1.5 rounded-xl gap-1">
         {[
-          { id: "chat", label: "💬 Roleplay & Mic" },
-          { id: "call", label: "📞 Voice Call Mode" },
-          { id: "pronunciation", label: "🗣️ Pronunciation Check" },
+          { id: "chat", label: "🎙️ Speaking & Roleplay" },
+          { id: "call", label: "🎧 Voice Call (Listen+Speak)" },
+          { id: "pronunciation", label: "📖 Reading & Pronunciation" },
+          { id: "writing", label: "✍️ Writing Rules Coach" },
           { id: "interviews", label: "💼 12 Interviews & Extempore" },
           { id: "custom", label: "🎯 Custom Goal Pack" },
         ].map((tab) => (
@@ -1017,6 +1042,17 @@ export default function PracticeLabPage() {
       )}
       {/* MODE 5: 12 REAL MOCK INTERVIEWS & EXTEMPORE WORD CHAIN */}
       {labMode === "interviews" && <MockInterviewStudio />}
+
+      {/* MODE 6: WRITING RULES COACH */}
+      {labMode === "writing" && <WritingCoachPanel />}
     </div>
+  );
+}
+
+export default function PracticeLabPage() {
+  return (
+    <Suspense fallback={<div className="surface-card rounded-2xl p-8 text-sm">Loading Practice Lab...</div>}>
+      <PracticeLabInner />
+    </Suspense>
   );
 }
