@@ -15,15 +15,14 @@ const NAV_ITEMS = [
   { href: "/practice-lab", label: "AI Lab", mobileIcon: "🎙️", mobileLabel: "AI Lab" },
   { href: "/vocabulary", label: "Vocabulary", mobileIcon: "🃏", mobileLabel: "Vocab" },
   { href: "/fun-tests", label: "Fun Tests", mobileIcon: "🎮", mobileLabel: "Games" },
-  { href: "/dashboard", label: "Dashboard", mobileIcon: "📊", mobileLabel: "Stats" },
 ];
 
 const MOBILE_BOTTOM_ITEMS = [
   { href: "/", mobileIcon: "🏠", mobileLabel: "Home" },
   { href: "/courses", mobileIcon: "📚", mobileLabel: "Courses" },
+  { href: "/mastery", mobileIcon: "🧠", mobileLabel: "Topics" },
   { href: "/practice-lab", mobileIcon: "🎙️", mobileLabel: "AI Lab" },
   { href: "/fun-tests", mobileIcon: "🎮", mobileLabel: "Games" },
-  { href: "/dashboard", mobileIcon: "📊", mobileLabel: "Stats" },
 ];
 
 export function Navbar() {
@@ -110,6 +109,7 @@ export function Navbar() {
 
             <Link
               href={userEmail ? "/dashboard" : "/auth"}
+              title={userEmail ? "Open Your Profile Dashboard" : "Sign In to Open Dashboard"}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#07553B] hover:bg-[#05422E] dark:bg-[#CED46A] dark:hover:bg-[#DCE27E] text-[#CED46A] dark:text-[#04140E] text-xs font-bold shadow-sm transition-all whitespace-nowrap"
             >
               <Flame className="w-3.5 h-3.5" />

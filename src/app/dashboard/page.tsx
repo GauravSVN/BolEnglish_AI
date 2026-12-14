@@ -346,6 +346,32 @@ export default function DashboardPage() {
   const gameHistory = student.gameHistory || [];
   const visibleHistory = showAllHistory ? gameHistory : gameHistory.slice(0, 3);
 
+  if (!userEmail) {
+    return (
+      <div className="max-w-lg mx-auto my-8 surface-card rounded-2xl p-8 text-center space-y-4">
+        <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#CED46A]/45 text-[#07553B] dark:bg-[#CED46A]/20 dark:text-[#CED46A]">
+          🔒 Profile Dashboard
+        </span>
+        <h1 className="font-heading text-2xl font-bold">
+          Login Required to Open Your Dashboard
+        </h1>
+        <p className="text-sm text-[#3E564D] dark:text-[#9EB5AB]">
+          {bilingual
+            ? "अपना पर्सनल डैशबोर्ड, डेली स्ट्रीक, सेव किए गए शब्द और सर्टिफिकेट देखने के लिए पहले लॉगिन करें — लॉगिन के बाद ऊपर दाईं ओर अपनी Profile पर क्लिक करके Dashboard खोलें।"
+            : "Please sign in first. Once logged in, tap your Profile badge in the top bar anytime to open your personal Dashboard."}
+        </p>
+        <div className="pt-2">
+          <Link
+            href="/auth"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-sm font-bold shadow-sm"
+          >
+            Sign In / Create Account →
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Summary */}
