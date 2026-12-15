@@ -211,34 +211,33 @@ async function fetchGoogleBilingualBundle(text: string): Promise<{
 
   try {
     const gRes = await fetch(
-      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&dt=bd&dt=rm&q=${encodeURIComponent(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&dt=bd&dt=rm&dj=1&q=${encodeURIComponent(
         clean
       )}`,
       { signal: AbortSignal.timeout(5000) }
     );
     if (gRes.ok) {
-      const gJson = (await gRes.json()) as unknown[];
-      const sentences = Array.isArray(gJson?.[0]) ? (gJson[0] as unknown[][]) : [];
+      const gJson = (await gRes.json()) as {
+        sentences?: { trans?: string; translit?: string }[];
+        dict?: {
+          pos?: string;
+          entry?: { word?: string; reverse_translation?: string[] }[];
+        }[];
+      };
+      const sentences = Array.isArray(gJson?.sentences) ? gJson.sentences : [];
       const primaryHi = sentences
-        .map((chunk) => (typeof chunk?.[0] === "string" ? chunk[0] : ""))
+        .map((s) => (typeof s?.trans === "string" ? s.trans : ""))
         .join("")
         .trim();
+      const translit =
+        sentences.find((s) => typeof s?.translit === "string" && s.translit.trim())
+          ?.translit?.trim() || "";
 
-      let translit = "";
-      for (const chunk of sentences) {
-        if (typeof chunk?.[2] === "string" && chunk[2].trim()) {
-          translit = chunk[2].trim();
-          break;
-        }
-      }
-
-      const rawBd = Array.isArray(gJson?.[1]) ? (gJson[1] as unknown[][]) : [];
+      const rawDict = Array.isArray(gJson?.dict) ? gJson.dict : [];
       const translations: GoogleTranslationGroup[] = [];
-      for (const group of rawBd) {
-        const pos = typeof group?.[0] === "string" ? group[0] : "other";
-        const rawEntries = Array.isArray(group?.[2])
-          ? (group[2] as { word?: string; reverse_translation?: string[] }[])
-          : [];
+      for (const group of rawDict) {
+        const pos = typeof group?.pos === "string" ? group.pos : "other";
+        const rawEntries = Array.isArray(group?.entry) ? group.entry : [];
         const entries = rawEntries
           .filter((e) => typeof e?.word === "string" && e.word.trim())
           .slice(0, 6)
