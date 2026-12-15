@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Search, Volume2, Sparkles } from "lucide-react";
 import { speakEnglish } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
@@ -68,6 +68,33 @@ export function FreeDictionaryBox() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<DictionaryResult | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync A-Z browse list automatically whenever user types an English letter or word in main search
+  useEffect(() => {
+    const clean = query.trim().toLowerCase();
+    if (/^[a-z]+$/.test(clean) && clean.length >= 1) {
+      const firstLetter = clean[0];
+      setBrowsePrefix((prev) => (prev[0] === firstLetter ? prev : firstLetter));
+    }
+  }, [query]);
+
+  // Auto-scroll right to the matching word (or top of letter section) inside A-Z Directory
+  useEffect(() => {
+    const container = listRef.current;
+    if (!container) return;
+    const clean = query.trim().toLowerCase();
+    if (/^[a-z]+$/.test(clean) && clean.length >= 2) {
+      const targetEl = container.querySelector(
+        `[data-word^="${clean}"]`
+      ) as HTMLElement | null;
+      if (targetEl) {
+        targetEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return;
+      }
+    }
+    container.scrollTop = 0;
+  }, [browseWords, query]);
 
   useEffect(() => {
     const clean = query.trim();
@@ -573,29 +600,41 @@ export function FreeDictionaryBox() {
             ))}
           </div>
 
-          <div className="max-h-[300px] overflow-y-auto space-y-1 pr-1">
+          <div ref={listRef} className="max-h-[320px] overflow-y-auto space-y-1 pr-1">
             {browseLoading ? (
               <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] py-4 text-center">
-                Loading words starting with &ldquo;{browsePrefix.toUpperCase()}&rdquo;...
+                Loading world English words starting with &ldquo;{browsePrefix.toUpperCase()}&rdquo;...
               </p>
             ) : browseWords.length === 0 ? (
               <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] py-4 text-center">
                 No words found for &ldquo;{browsePrefix}&rdquo;.
               </p>
             ) : (
-              browseWords.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => void runSearch(w)}
-                  className="w-full text-left px-3 py-1.5 rounded-lg sub-box text-xs font-semibold hover:border-[#07553B] dark:hover:border-[#CED46A] flex items-center justify-between gap-2"
-                >
-                  <span className="capitalize">{w}</span>
-                  <span className="text-[10px] text-[#07553B] dark:text-[#CED46A]">
-                    View →
-                  </span>
-                </button>
-              ))
+              browseWords.map((w) => {
+                const qLower = query.trim().toLowerCase();
+                const isExactMatch = qLower.length >= 2 && w === qLower;
+                const isPrefixMatch = qLower.length >= 2 && w.startsWith(qLower);
+                return (
+                  <button
+                    key={w}
+                    data-word={w}
+                    type="button"
+                    onClick={() => void runSearch(w)}
+                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-colors ${
+                      isExactMatch
+                        ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                        : isPrefixMatch
+                        ? "sub-box border-2 border-[#07553B] dark:border-[#CED46A]"
+                        : "sub-box hover:border-[#07553B] dark:hover:border-[#CED46A]"
+                    }`}
+                  >
+                    <span className="capitalize">{w}</span>
+                    <span className="text-[10px] opacity-80">
+                      View →
+                    </span>
+                  </button>
+                );
+              })
             )}
           </div>
         </div>

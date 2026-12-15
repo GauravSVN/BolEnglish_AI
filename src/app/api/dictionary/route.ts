@@ -906,19 +906,23 @@ export async function GET(req: NextRequest) {
   );
   try {
     const res = await fetch(
-      `https://api.datamuse.com/words?sp=${encodeURIComponent(prefix)}*&max=80`,
-      { signal: AbortSignal.timeout(4500) }
+      `https://api.datamuse.com/words?sp=${encodeURIComponent(prefix)}*&max=1000`,
+      { signal: AbortSignal.timeout(5500) }
     );
     if (res.ok) {
       const json = (await res.json()) as { word?: string }[];
       const remote = json
-        .map((i) => i.word || "")
-        .filter((w) => /^[a-z-]+$/i.test(w));
-      const merged = Array.from(new Set([...localBrowse, ...remote])).sort();
+        .map((i) => (i.word || "").toLowerCase())
+        .filter((w) => /^[a-z][a-z-]*$/i.test(w));
+      const merged = Array.from(
+        new Set([...localBrowse.map((w) => w.toLowerCase()), ...remote])
+      ).sort((a, b) => a.localeCompare(b));
       return NextResponse.json({ words: merged });
     }
   } catch {
     // fall back to localBrowse
   }
-  return NextResponse.json({ words: localBrowse.sort() });
+  return NextResponse.json({
+    words: localBrowse.map((w) => w.toLowerCase()).sort((a, b) => a.localeCompare(b)),
+  });
 }
