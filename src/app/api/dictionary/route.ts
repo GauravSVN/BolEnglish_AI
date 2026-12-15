@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DICTIONARY_ENTRIES } from "@/data/pdf-dictionary-idioms";
 
 interface DictionaryRequest {
   query?: string;
@@ -188,6 +189,34 @@ const HINGLISH_HINDI_MAP: Record<
     posHint: "Adjective / Adverb",
     howEn: "Place directly before a noun ('a face-to-face conversation') or after a verb ('meet face to face').",
     howHi: "Noun से पहले ('face-to-face interview') या क्रिया के बाद ('talk face to face') लगाएं।",
+  },
+  mehanati: {
+    en: "hardworking",
+    hi: "मेहनती / परिश्रमी",
+    posHint: "Adjective",
+    howEn: "Describe someone's dedication: 'She is a hardworking and punctual learner.'",
+    howHi: "किसी की मेहनत बताने के लिए 'hardworking' या 'diligent' का प्रयोग करें।",
+  },
+  mihanaati: {
+    en: "hardworking",
+    hi: "मेहनती / परिश्रमी",
+    posHint: "Adjective",
+    howEn: "Describe someone's dedication: 'She is a hardworking and punctual learner.'",
+    howHi: "किसी की मेहनत बताने के लिए 'hardworking' या 'diligent' का प्रयोग करें।",
+  },
+  mehanti: {
+    en: "hardworking",
+    hi: "मेहनती / परिश्रमी",
+    posHint: "Adjective",
+    howEn: "Describe someone's dedication: 'She is a hardworking and punctual learner.'",
+    howHi: "किसी की मेहनत बताने के लिए 'hardworking' या 'diligent' का प्रयोग करें।",
+  },
+  airoplane: {
+    en: "airplane",
+    hi: "हवाई जहाज़ / विमान",
+    posHint: "Noun",
+    howEn: "Use 'by airplane' or 'board an airplane' when talking about air travel.",
+    howHi: "हवाई यात्रा के लिए 'airplane' (US) या 'aeroplane' (UK) बोलें।",
   },
 };
 
@@ -456,6 +485,7 @@ async function resolveWithAi(
   bilingual: boolean
 ): Promise<{
   englishWord: string;
+  correctedQuery?: string;
   detectedInputType: "hindi" | "hinglish" | "english";
   hindiMeaning: string;
   howToUseEn: string;
@@ -474,13 +504,15 @@ async function resolveWithAi(
   allMeanings?: AiMeaningGroup[];
 } | null> {
   const prompt = `A learner typed this search query into a Google-style English-Hindi Spoken Dictionary: "${query}".
-It could be a single English word, a multi-word English phrase/idiom (like "face to face", "give up", "piece of cake"), Devanagari Hindi, or Romanized Hinglish (like "koshish", "bharosa", "tareef").
+It could be a single English word, a multi-word English phrase/idiom (like "face to face", "give up"), Devanagari Hindi, or Romanized Hinglish (like "koshish", "bharosa", "mehanati").
+IMPORTANT TYPO AUTO-CORRECTION: Learners often misspell Hinglish or English words slightly (e.g., "mihanaati" -> intended Hinglish "mehanati" meaning "hardworking/diligent"; "bhrosha" -> "bharosa"; "airoplane" -> "airplane"). If "${query}" has a slight spelling typo, silently understand the intended word, set "correctedQuery" to the clean intended spelling (e.g., "mehanati" or "airplane"), and resolve its full English & Hindi meanings! If no typo, set "correctedQuery" to "".
 Keep multi-word English phrases intact! Do NOT truncate "face to face" to "face".
-Provide ALL distinct everyday meanings of "${query}" grouped by Part of Speech (just like Google Dictionary — e.g. Noun, Verb, Adjective), with BOTH clear English definition AND Hindi meaning for every sense, realistic spoken examples, up to 5 real Synonyms, up to 5 real Antonyms, exact American vs British spelling & pronunciation (both IPA and Hindi-script pronunciation guide!), and How-To-Use guidance.
+Provide ALL distinct everyday meanings grouped by Part of Speech (just like Google Dictionary — e.g. Noun, Verb, Adjective), with BOTH clear English definition AND Hindi meaning for every sense, realistic spoken examples, up to 5 real Synonyms, up to 5 real Antonyms, exact American vs British spelling & pronunciation (both IPA and Hindi-script pronunciation guide!), and How-To-Use guidance.
 IMPORTANT: If "${query}" is commonly confused in pronunciation with another word (for example, "root" = जड़/मूल कारण vs "route" = रास्ता/मार्ग), ALSO add a clear "Homophone Note" sense inside allMeanings showing the sound-alike word's meaning ("route — रास्ता / मार्ग") so the learner gets complete clarity!
 Never leave "synonyms", "antonyms", or "hindiMeaning" empty.
 Return ONLY valid JSON:
 {
+  "correctedQuery": "clean corrected Hinglish/English spelling if user had a typo, or empty string",
   "englishWord": "exact English word or full English phrase (never cut a phrase to 1 word)",
   "detectedInputType": "hindi" | "hinglish" | "english",
   "hindiMeaning": "all major Hindi meanings separated cleanly by commas",
@@ -597,12 +629,21 @@ export async function POST(req: NextRequest) {
     let aiUkPhonetic = "";
     let aiUsPronounceHi = "";
     let aiUkPronounceHi = "";
+    let correctedQuery =
+      lowerKey === "mihanaati" || lowerKey === "mehanti"
+        ? "mehanati"
+        : lowerKey === "airoplane"
+        ? "airplane"
+        : "";
 
-    // Use AI to translate Hindi/Hinglish inputs cleanly + generate ALL meanings, synonyms, antonyms & US/UK guides
+    // Use AI to translate Hindi/Hinglish inputs cleanly + auto-fix typos + generate ALL meanings
     const aiMeta = await resolveWithAi(rawQuery, bilingual);
     if (aiMeta) {
       if (!localMapHit && aiMeta.englishWord) {
         englishWord = aiMeta.englishWord.trim().replace(/[^\w\s'-]/g, "") || rawQuery;
+      }
+      if (aiMeta.correctedQuery && aiMeta.correctedQuery.toLowerCase() !== lowerKey) {
+        correctedQuery = aiMeta.correctedQuery.trim();
       }
       detectedInputType = aiMeta.detectedInputType || detectedInputType;
       hindiMeaning = aiMeta.hindiMeaning || hindiMeaning;
@@ -787,6 +828,7 @@ export async function POST(req: NextRequest) {
         : "Built-in + AI Spoken Dictionary",
       detectedInputType,
       originalQuery: rawQuery,
+      correctedQuery,
       entry: {
         word: cleanWord,
         phonetic,
@@ -817,4 +859,66 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const suggest = (searchParams.get("suggest") || "").trim().toLowerCase();
+  const browse = (searchParams.get("browse") || "").trim().toLowerCase();
+
+  const localWords = [
+    ...DICTIONARY_ENTRIES.map((d) => d.word),
+    ...Object.keys(HINGLISH_HINDI_MAP).filter((k) => /^[a-z-]+$/i.test(k)),
+    "apple",
+    "airplane",
+    "almost",
+    "ability",
+    "achieve",
+    "active",
+    "advice",
+    "answer",
+  ];
+
+  if (suggest) {
+    const localHits = Array.from(
+      new Set(localWords.filter((w) => w.toLowerCase().startsWith(suggest)))
+    ).slice(0, 6);
+    try {
+      const res = await fetch(
+        `https://api.datamuse.com/sug?s=${encodeURIComponent(suggest)}&max=10`,
+        { signal: AbortSignal.timeout(3500) }
+      );
+      if (res.ok) {
+        const json = (await res.json()) as { word?: string }[];
+        const remote = json.map((i) => i.word || "").filter(Boolean);
+        const merged = Array.from(new Set([...localHits, ...remote])).slice(0, 12);
+        return NextResponse.json({ words: merged });
+      }
+    } catch {
+      // fall back to localHits
+    }
+    return NextResponse.json({ words: localHits });
+  }
+
+  const prefix = browse || "a";
+  const localBrowse = Array.from(
+    new Set(localWords.filter((w) => w.toLowerCase().startsWith(prefix)))
+  );
+  try {
+    const res = await fetch(
+      `https://api.datamuse.com/words?sp=${encodeURIComponent(prefix)}*&max=80`,
+      { signal: AbortSignal.timeout(4500) }
+    );
+    if (res.ok) {
+      const json = (await res.json()) as { word?: string }[];
+      const remote = json
+        .map((i) => i.word || "")
+        .filter((w) => /^[a-z-]+$/i.test(w));
+      const merged = Array.from(new Set([...localBrowse, ...remote])).sort();
+      return NextResponse.json({ words: merged });
+    }
+  } catch {
+    // fall back to localBrowse
+  }
+  return NextResponse.json({ words: localBrowse.sort() });
 }
