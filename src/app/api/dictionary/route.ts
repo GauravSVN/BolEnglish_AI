@@ -191,6 +191,161 @@ const HINGLISH_HINDI_MAP: Record<
   },
 };
 
+async function fetchFreeEnToHi(text: string): Promise<string> {
+  const clean = text.trim();
+  if (!clean) return "";
+
+  try {
+    const gRes = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(
+        clean
+      )}`,
+      { signal: AbortSignal.timeout(4500) }
+    );
+    if (gRes.ok) {
+      const gJson = (await gRes.json()) as unknown[];
+      const sentences = Array.isArray(gJson?.[0]) ? (gJson[0] as unknown[][]) : [];
+      const translated = sentences
+        .map((chunk) => (typeof chunk?.[0] === "string" ? chunk[0] : ""))
+        .join("")
+        .trim();
+      if (translated && translated.toLowerCase() !== clean.toLowerCase()) {
+        return translated;
+      }
+    }
+  } catch {
+    // fall through to MyMemory
+  }
+
+  try {
+    const mRes = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        clean
+      )}&langpair=en|hi`,
+      { signal: AbortSignal.timeout(4500) }
+    );
+    if (mRes.ok) {
+      const mJson = (await mRes.json()) as {
+        responseData?: { translatedText?: string };
+      };
+      const t = (mJson?.responseData?.translatedText || "").trim();
+      if (t && t.toLowerCase() !== clean.toLowerCase()) {
+        return t;
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  return "";
+}
+
+async function fetchFreeToEn(text: string): Promise<string> {
+  const clean = text.trim();
+  if (!clean) return "";
+  try {
+    const gRes = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(
+        clean
+      )}`,
+      { signal: AbortSignal.timeout(4500) }
+    );
+    if (gRes.ok) {
+      const gJson = (await gRes.json()) as unknown[];
+      const sentences = Array.isArray(gJson?.[0]) ? (gJson[0] as unknown[][]) : [];
+      const translated = sentences
+        .map((chunk) => (typeof chunk?.[0] === "string" ? chunk[0] : ""))
+        .join("")
+        .trim();
+      if (translated) return translated;
+    }
+  } catch {
+    // ignore
+  }
+  return "";
+}
+
+const US_UK_EXACT_PAIRS: Record<string, [string, string]> = {
+  color: ["color", "colour"],
+  colour: ["color", "colour"],
+  favor: ["favor", "favour"],
+  favour: ["favor", "favour"],
+  honor: ["honor", "honour"],
+  honour: ["honor", "honour"],
+  humor: ["humor", "humour"],
+  humour: ["humor", "humour"],
+  labor: ["labor", "labour"],
+  labour: ["labor", "labour"],
+  neighbor: ["neighbor", "neighbour"],
+  neighbour: ["neighbor", "neighbour"],
+  behavior: ["behavior", "behaviour"],
+  behaviour: ["behavior", "behaviour"],
+  center: ["center", "centre"],
+  centre: ["center", "centre"],
+  meter: ["meter", "metre"],
+  metre: ["meter", "metre"],
+  theater: ["theater", "theatre"],
+  theatre: ["theater", "theatre"],
+  program: ["program", "programme"],
+  programme: ["program", "programme"],
+  dialog: ["dialog", "dialogue"],
+  dialogue: ["dialog", "dialogue"],
+  catalog: ["catalog", "catalogue"],
+  catalogue: ["catalog", "catalogue"],
+  check: ["check", "cheque (bank)"],
+  cheque: ["check", "cheque"],
+  gray: ["gray", "grey"],
+  grey: ["gray", "grey"],
+  tire: ["tire", "tyre (car wheel)"],
+  tyre: ["tire", "tyre"],
+  aluminum: ["aluminum", "aluminium"],
+  aluminium: ["aluminum", "aluminium"],
+  jewelry: ["jewelry", "jewellery"],
+  jewellery: ["jewelry", "jewellery"],
+  canceled: ["canceled", "cancelled"],
+  cancelled: ["canceled", "cancelled"],
+  traveling: ["traveling", "travelling"],
+  travelling: ["traveling", "travelling"],
+  traveled: ["traveled", "travelled"],
+  travelled: ["traveled", "travelled"],
+  defense: ["defense", "defence"],
+  defence: ["defense", "defence"],
+  offense: ["offense", "offence"],
+  offence: ["offense", "offence"],
+  license: ["license", "licence (noun)"],
+  licence: ["license", "licence"],
+  practice: ["practice", "practice (noun) / practise (verb)"],
+  practise: ["practice", "practise (verb)"],
+  organize: ["organize", "organise"],
+  organise: ["organize", "organise"],
+  realize: ["realize", "realise"],
+  realise: ["realize", "realise"],
+  analyze: ["analyze", "analyse"],
+  analyse: ["analyze", "analyse"],
+  apologize: ["apologize", "apologise"],
+  apologise: ["apologize", "apologise"],
+};
+
+function computeUsUkSpelling(word: string): { us: string; uk: string } {
+  const lower = word.trim().toLowerCase();
+  if (US_UK_EXACT_PAIRS[lower]) {
+    return { us: US_UK_EXACT_PAIRS[lower][0], uk: US_UK_EXACT_PAIRS[lower][1] };
+  }
+  if (/^[a-z]+ize$/.test(lower)) {
+    return { us: lower, uk: lower.replace(/ize$/, "ise") };
+  }
+  if (/^[a-z]+ise$/.test(lower) && lower.length > 5) {
+    return { us: lower.replace(/ise$/, "ize"), uk: lower };
+  }
+  if (/^[a-z]+or$/.test(lower) && /(col|fav|hon|hum|lab|flav|rum|vap)or$/.test(lower)) {
+    return { us: lower, uk: lower.replace(/or$/, "our") };
+  }
+  if (/^[a-z]+our$/.test(lower)) {
+    return { us: lower.replace(/our$/, "or"), uk: lower };
+  }
+  return { us: word, uk: word };
+}
+
 function detectInputType(text: string): "hindi" | "hinglish" | "english" {
   if (/[\u0900-\u097F]/.test(text)) return "hindi";
   const lower = text.toLowerCase().trim();
@@ -223,19 +378,31 @@ async function resolveWithAi(
   fallbackExample: string;
   synonyms?: string[];
   antonyms?: string[];
+  usSpelling?: string;
+  ukSpelling?: string;
+  usPhonetic?: string;
+  ukPhonetic?: string;
+  usPronounceHi?: string;
+  ukPronounceHi?: string;
   allMeanings?: AiMeaningGroup[];
 } | null> {
   const prompt = `A learner typed this search query into a Google-style English-Hindi Spoken Dictionary: "${query}".
 It could be a single English word, a multi-word English phrase/idiom (like "face to face", "give up", "piece of cake"), Devanagari Hindi, or Romanized Hinglish (like "koshish", "bharosa", "tareef").
 Keep multi-word English phrases intact! Do NOT truncate "face to face" to "face".
-Provide ALL distinct everyday meanings of "${query}" grouped by Part of Speech (just like Google Dictionary — e.g. Noun, Verb, Adjective), with BOTH clear English definition AND Hindi meaning for every sense, realistic spoken examples, up to 5 real Synonyms, up to 5 real Antonyms, and exact How-To-Use guidance.
+Provide ALL distinct everyday meanings of "${query}" grouped by Part of Speech (just like Google Dictionary — e.g. Noun, Verb, Adjective), with BOTH clear English definition AND Hindi meaning for every sense, realistic spoken examples, up to 5 real Synonyms, up to 5 real Antonyms, exact American vs British spelling & pronunciation (both IPA and Hindi-script pronunciation guide!), and How-To-Use guidance.
 IMPORTANT: If "${query}" is commonly confused in pronunciation with another word (for example, "root" = जड़/मूल कारण vs "route" = रास्ता/मार्ग), ALSO add a clear "Homophone Note" sense inside allMeanings showing the sound-alike word's meaning ("route — रास्ता / मार्ग") so the learner gets complete clarity!
-Never leave "synonyms" or "antonyms" empty — always include 3-5 helpful synonyms and antonyms.
+Never leave "synonyms", "antonyms", or "hindiMeaning" empty.
 Return ONLY valid JSON:
 {
   "englishWord": "exact English word or full English phrase (never cut a phrase to 1 word)",
   "detectedInputType": "hindi" | "hinglish" | "english",
   "hindiMeaning": "all major Hindi meanings separated cleanly by commas",
+  "usSpelling": "American English spelling (same if identical, e.g., color / schedule)",
+  "ukSpelling": "British English spelling (same if identical, e.g., colour / schedule)",
+  "usPhonetic": "American IPA pronunciation (e.g., /ˈskedʒ.uːl/ or /ˈkʌl.ɚ/)",
+  "ukPhonetic": "British IPA pronunciation (e.g., /ˈʃedʒ.uːl/ or /ˈkʌl.ə/)",
+  "usPronounceHi": "How Americans pronounce it written in Hindi (e.g., स्केजुअल / कलर)",
+  "ukPronounceHi": "How Britishers pronounce it written in Hindi (e.g., शेड्यूल / कलअ)",
   "synonyms": ["synonym 1", "synonym 2", "synonym 3", "synonym 4"],
   "antonyms": ["antonym 1", "antonym 2", "antonym 3", "antonym 4"],
   "allMeanings": [
@@ -337,8 +504,14 @@ export async function POST(req: NextRequest) {
     let aiSynonyms: string[] = [];
     let aiAntonyms: string[] = [];
     let aiAllMeanings: AiMeaningGroup[] = [];
+    let aiUsSpelling = "";
+    let aiUkSpelling = "";
+    let aiUsPhonetic = "";
+    let aiUkPhonetic = "";
+    let aiUsPronounceHi = "";
+    let aiUkPronounceHi = "";
 
-    // Use AI to translate Hindi/Hinglish inputs cleanly + generate ALL meanings, synonyms, antonyms & How-To-Use
+    // Use AI to translate Hindi/Hinglish inputs cleanly + generate ALL meanings, synonyms, antonyms & US/UK guides
     const aiMeta = await resolveWithAi(rawQuery, bilingual);
     if (aiMeta) {
       if (!localMapHit && aiMeta.englishWord) {
@@ -351,9 +524,30 @@ export async function POST(req: NextRequest) {
       fallbackPos = aiMeta.fallbackPos || fallbackPos;
       fallbackDef = aiMeta.fallbackDef || "";
       fallbackExample = aiMeta.fallbackExample || "";
+      aiUsSpelling = aiMeta.usSpelling || "";
+      aiUkSpelling = aiMeta.ukSpelling || "";
+      aiUsPhonetic = aiMeta.usPhonetic || "";
+      aiUkPhonetic = aiMeta.ukPhonetic || "";
+      aiUsPronounceHi = aiMeta.usPronounceHi || "";
+      aiUkPronounceHi = aiMeta.ukPronounceHi || "";
       if (Array.isArray(aiMeta.synonyms)) aiSynonyms = aiMeta.synonyms.filter(Boolean);
       if (Array.isArray(aiMeta.antonyms)) aiAntonyms = aiMeta.antonyms.filter(Boolean);
       if (Array.isArray(aiMeta.allMeanings)) aiAllMeanings = aiMeta.allMeanings;
+    }
+
+    // Fallback reverse translation if user entered Devanagari Hindi without AI response
+    if (detectedInputType === "hindi" && /[\u0900-\u097F]/.test(englishWord)) {
+      const translatedEn = await fetchFreeToEn(rawQuery);
+      if (translatedEn) {
+        englishWord = translatedEn.replace(/[^\w\s'-]/g, "").trim() || englishWord;
+        if (!hindiMeaning) hindiMeaning = rawQuery;
+      }
+    }
+
+    // Guarantee real Hindi meaning via Free Google Translate / MyMemory APIs for ANY A-Z word!
+    if (!hindiMeaning || hindiMeaning.toLowerCase().includes("spoken vocabulary")) {
+      const freeHi = await fetchFreeEnToHi(englishWord);
+      if (freeHi) hindiMeaning = freeHi;
     }
 
     // Query Free Open-Source Dictionary API (https://api.dictionaryapi.dev) for single words / hyphenated entries
@@ -379,7 +573,18 @@ export async function POST(req: NextRequest) {
       apiData?.phonetic ||
       apiData?.phonetics?.find((p) => p.text)?.text ||
       `/${englishWord.toLowerCase()}/`;
+    const usEntry = apiData?.phonetics?.find((p) => p.audio?.includes("-us"));
+    const ukEntry = apiData?.phonetics?.find(
+      (p) => p.audio?.includes("-uk") || p.audio?.includes("-gb")
+    );
     const audioUrl = apiData?.phonetics?.find((p) => p.audio)?.audio || "";
+    const spellingPair = computeUsUkSpelling(apiData?.word || englishWord);
+    const usSpelling = aiUsSpelling || spellingPair.us;
+    const ukSpelling = aiUkSpelling || spellingPair.uk;
+    const usPhonetic = aiUsPhonetic || usEntry?.text || phonetic;
+    const ukPhonetic = aiUkPhonetic || ukEntry?.text || phonetic;
+    const usAudioUrl = usEntry?.audio || audioUrl;
+    const ukAudioUrl = ukEntry?.audio || audioUrl;
 
     const rawMeanings = Array.isArray(apiData?.meanings) ? apiData.meanings : [];
     const apiSynonyms = new Set<string>(aiSynonyms);
@@ -490,8 +695,16 @@ export async function POST(req: NextRequest) {
         word: apiData?.word || englishWord,
         phonetic,
         audioUrl,
+        usSpelling,
+        ukSpelling,
+        usPhonetic,
+        ukPhonetic,
+        usPronounceHi: aiUsPronounceHi,
+        ukPronounceHi: aiUkPronounceHi,
+        usAudioUrl,
+        ukAudioUrl,
         allPartsOfSpeech,
-        hindiMeaning: hindiMeaning || `${englishWord} (Spoken Vocabulary)`,
+        hindiMeaning: hindiMeaning || (await fetchFreeEnToHi(englishWord)) || englishWord,
         synonyms,
         antonyms,
         howToUseEn,

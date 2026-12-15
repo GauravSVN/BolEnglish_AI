@@ -13,6 +13,14 @@ interface DictionaryResult {
     word: string;
     phonetic: string;
     audioUrl?: string;
+    usSpelling?: string;
+    ukSpelling?: string;
+    usPhonetic?: string;
+    ukPhonetic?: string;
+    usPronounceHi?: string;
+    ukPronounceHi?: string;
+    usAudioUrl?: string;
+    ukAudioUrl?: string;
     allPartsOfSpeech: string[];
     hindiMeaning: string;
     synonyms?: string[];
@@ -71,13 +79,17 @@ export function FreeDictionaryBox() {
     }
   };
 
-  const playWordAudio = (word: string, audioUrl?: string) => {
+  const playWordAudio = (
+    word: string,
+    audioUrl?: string,
+    accent: "en-US" | "en-GB" = "en-US"
+  ) => {
     if (audioUrl) {
       const audio = new Audio(audioUrl);
-      audio.play().catch(() => speakEnglish(word, 0.85));
+      audio.play().catch(() => speakEnglish(word, 0.88, accent));
       return;
     }
-    speakEnglish(word, 0.85);
+    speakEnglish(word, 0.88, accent);
   };
 
   return (
@@ -207,6 +219,75 @@ export function FreeDictionaryBox() {
               हिंदी अर्थ: {result.entry.hindiMeaning}
             </div>
           )}
+
+          {/* American vs British Spelling & Pronunciation Comparison */}
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div className="sub-box rounded-xl p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase text-[#07553B] dark:text-[#CED46A]">
+                  🇺🇸 American English (US)
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    playWordAudio(
+                      result.entry.usSpelling || result.entry.word,
+                      result.entry.usAudioUrl,
+                      "en-US"
+                    )
+                  }
+                  className="px-2.5 py-1 rounded-lg nested-box text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <Volume2 className="w-3 h-3" /> Hear US
+                </button>
+              </div>
+              <p className="text-xs">
+                <strong>Spelling (लिखने का तरीका):</strong>{" "}
+                <span className="font-mono font-bold text-[#07553B] dark:text-[#CED46A]">
+                  {result.entry.usSpelling || result.entry.word}
+                </span>
+              </p>
+              <p className="text-xs font-mono text-[#3E564D] dark:text-[#9EB5AB]">
+                Pronunciation: {result.entry.usPhonetic || result.entry.phonetic}
+                {bilingual && result.entry.usPronounceHi
+                  ? ` (${result.entry.usPronounceHi})`
+                  : ""}
+              </p>
+            </div>
+
+            <div className="sub-box rounded-xl p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold uppercase text-[#07553B] dark:text-[#CED46A]">
+                  🇬🇧 British English (UK)
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    playWordAudio(
+                      result.entry.ukSpelling || result.entry.word,
+                      result.entry.ukAudioUrl,
+                      "en-GB"
+                    )
+                  }
+                  className="px-2.5 py-1 rounded-lg nested-box text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <Volume2 className="w-3 h-3" /> Hear UK
+                </button>
+              </div>
+              <p className="text-xs">
+                <strong>Spelling (लिखने का तरीका):</strong>{" "}
+                <span className="font-mono font-bold text-[#07553B] dark:text-[#CED46A]">
+                  {result.entry.ukSpelling || result.entry.word}
+                </span>
+              </p>
+              <p className="text-xs font-mono text-[#3E564D] dark:text-[#9EB5AB]">
+                Pronunciation: {result.entry.ukPhonetic || result.entry.phonetic}
+                {bilingual && result.entry.ukPronounceHi
+                  ? ` (${result.entry.ukPronounceHi})`
+                  : ""}
+              </p>
+            </div>
+          </div>
 
           {/* Meanings grouped by Part of Speech */}
           <div className="grid md:grid-cols-2 gap-3">

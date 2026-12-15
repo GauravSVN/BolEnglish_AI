@@ -47,18 +47,25 @@ export function VocabDictionaryStudio({
     if (!q) return;
     setAiLoading(true);
     try {
-      const res = await fetch("/api/topic-coach", {
+      const res = await fetch("/api/dictionary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode: "dictionary",
           query: q,
           bilingual,
         }),
       });
       const data = await res.json();
       if (res.ok && data.entry) {
-        setAiWord(data.entry as DictionaryEntry);
+        const firstDef = data.entry.meanings?.[0]?.definitions?.[0];
+        setAiWord({
+          word: data.entry.word,
+          pos: (data.entry.allPartsOfSpeech || []).join(" / ") || "Vocabulary",
+          phonetic: data.entry.phonetic || "",
+          enMeaning: firstDef?.definition || data.entry.howToUseEn || "",
+          hindiMeaning: data.entry.hindiMeaning || "",
+          example: firstDef?.example || "",
+        });
       }
     } catch {
       // handled gracefully
