@@ -23,6 +23,15 @@ interface DictionaryResult {
     ukAudioUrl?: string;
     allPartsOfSpeech: string[];
     hindiMeaning: string;
+    hindiTranslit?: string;
+    wordForms?: string[];
+    translations?: {
+      partOfSpeech: string;
+      entries: {
+        hindi: string;
+        englishWords: string[];
+      }[];
+    }[];
     synonyms?: string[];
     antonyms?: string[];
     howToUseEn: string;
@@ -182,6 +191,22 @@ export function FreeDictionaryBox() {
                 )}
               </div>
 
+              {/* Word Forms (root, roots, rooting...) */}
+              {result.entry.wordForms && result.entry.wordForms.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {result.entry.wordForms.map((wf) => (
+                    <button
+                      key={wf}
+                      type="button"
+                      onClick={() => void runSearch(wf)}
+                      className="px-2.5 py-0.5 rounded-full sub-box text-[11px] font-semibold hover:border-[#07553B] dark:hover:border-[#CED46A]"
+                    >
+                      {wf}
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Parts of Speech Badges */}
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <span className="text-[11px] font-bold text-[#3E564D] dark:text-[#9EB5AB]">
@@ -215,8 +240,15 @@ export function FreeDictionaryBox() {
           </div>
 
           {bilingual && result.entry.hindiMeaning && (
-            <div className="sub-box rounded-xl px-4 py-2.5 text-sm font-hindi font-semibold text-[#07553B] dark:text-[#CED46A]">
-              हिंदी अर्थ: {result.entry.hindiMeaning}
+            <div className="sub-box rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-hindi font-semibold text-[#07553B] dark:text-[#CED46A]">
+                हिंदी अर्थ: {result.entry.hindiMeaning}
+                {result.entry.hindiTranslit && (
+                  <span className="ml-2 text-xs font-mono font-normal text-[#3E564D] dark:text-[#9EB5AB]">
+                    ({result.entry.hindiTranslit})
+                  </span>
+                )}
+              </div>
             </div>
           )}
 
@@ -288,6 +320,50 @@ export function FreeDictionaryBox() {
               </p>
             </div>
           </div>
+
+          {/* Structured Google-Style Word Translations List (Grouped by Part of Speech) */}
+          {result.entry.translations && result.entry.translations.length > 0 && (
+            <div className="sub-box rounded-xl p-4 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
+                Translations of &ldquo;{result.entry.word}&rdquo;
+              </p>
+              <div className="space-y-3">
+                {result.entry.translations.map((group) => (
+                  <div key={group.partOfSpeech} className="space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase text-[#3E564D] dark:text-[#9EB5AB]">
+                      {group.partOfSpeech}
+                    </p>
+                    <div className="divide-y divide-[#B7C7BC]/40 dark:divide-[#1D4D3A]/60 rounded-xl border border-[#B7C7BC]/50 dark:border-[#1D4D3A] overflow-hidden">
+                      {group.entries.map((item, idx) => (
+                        <div
+                          key={`${item.hindi}-${idx}`}
+                          className={`px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 ${
+                            idx === 0 ? "border-l-4 border-l-[#07553B] dark:border-l-[#CED46A]" : ""
+                          }`}
+                        >
+                          <span className="font-hindi font-bold text-sm text-[#07553B] dark:text-[#CED46A]">
+                            {item.hindi}
+                          </span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {item.englishWords.map((ew) => (
+                              <button
+                                key={ew}
+                                type="button"
+                                onClick={() => void runSearch(ew)}
+                                className="text-xs text-[#3E564D] dark:text-[#DCE6E1] hover:underline"
+                              >
+                                {ew}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Meanings grouped by Part of Speech */}
           <div className="grid md:grid-cols-2 gap-3">

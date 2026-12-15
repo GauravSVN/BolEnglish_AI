@@ -191,6 +191,94 @@ const HINGLISH_HINDI_MAP: Record<
   },
 };
 
+interface GoogleTranslationEntry {
+  hindi: string;
+  englishWords: string[];
+}
+
+interface GoogleTranslationGroup {
+  partOfSpeech: string;
+  entries: GoogleTranslationEntry[];
+}
+
+async function fetchGoogleBilingualBundle(text: string): Promise<{
+  primaryHi: string;
+  translit: string;
+  translations: GoogleTranslationGroup[];
+}> {
+  const clean = text.trim();
+  if (!clean) return { primaryHi: "", translit: "", translations: [] };
+
+  try {
+    const gRes = await fetch(
+      `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&dt=bd&dt=rm&q=${encodeURIComponent(
+        clean
+      )}`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (gRes.ok) {
+      const gJson = (await gRes.json()) as unknown[];
+      const sentences = Array.isArray(gJson?.[0]) ? (gJson[0] as unknown[][]) : [];
+      const primaryHi = sentences
+        .map((chunk) => (typeof chunk?.[0] === "string" ? chunk[0] : ""))
+        .join("")
+        .trim();
+
+      let translit = "";
+      for (const chunk of sentences) {
+        if (typeof chunk?.[2] === "string" && chunk[2].trim()) {
+          translit = chunk[2].trim();
+          break;
+        }
+      }
+
+      const rawBd = Array.isArray(gJson?.[1]) ? (gJson[1] as unknown[][]) : [];
+      const translations: GoogleTranslationGroup[] = [];
+      for (const group of rawBd) {
+        const pos = typeof group?.[0] === "string" ? group[0] : "other";
+        const rawEntries = Array.isArray(group?.[2])
+          ? (group[2] as { word?: string; reverse_translation?: string[] }[])
+          : [];
+        const entries = rawEntries
+          .filter((e) => typeof e?.word === "string" && e.word.trim())
+          .slice(0, 6)
+          .map((e) => ({
+            hindi: String(e.word).trim(),
+            englishWords: Array.isArray(e.reverse_translation)
+              ? e.reverse_translation.slice(0, 6)
+              : [],
+          }));
+        if (entries.length > 0) {
+          translations.push({ partOfSpeech: pos, entries });
+        }
+      }
+
+      return {
+        primaryHi:
+          primaryHi && primaryHi.toLowerCase() !== clean.toLowerCase() ? primaryHi : "",
+        translit,
+        translations,
+      };
+    }
+  } catch {
+    // ignore
+  }
+
+  return { primaryHi: "", translit: "", translations: [] };
+}
+
+function buildWordForms(word: string): string[] {
+  const clean = word.trim().toLowerCase();
+  if (!clean || clean.includes(" ")) return clean ? [clean] : [];
+  if (clean.endsWith("e")) {
+    return [clean, `${clean}s`, `${clean}d`, `${clean.slice(0, -1)}ing`];
+  }
+  if (clean.endsWith("y") && !/[aeiou]y$/.test(clean)) {
+    return [clean, `${clean.slice(0, -1)}ies`, `${clean.slice(0, -1)}ied`, `${clean}ing`];
+  }
+  return [clean, `${clean}s`, `${clean}ed`, `${clean}ing`];
+}
+
 async function fetchFreeEnToHi(text: string): Promise<string> {
   const clean = text.trim();
   if (!clean) return "";
@@ -685,6 +773,15 @@ export async function POST(req: NextRequest) {
       howToUseHi = `"${englishWord}" (${allPartsOfSpeech.join(" / ")}) को छोटे दैनिक वाक्यों में बोलकर अभ्यास करें और नीचे दिए गए उदाहरण को दोहराएं।`;
     }
 
+    const cleanWord = apiData?.word || englishWord;
+    const googleBundle = await fetchGoogleBilingualBundle(cleanWord);
+    const resolvedHindi =
+      hindiMeaning ||
+      googleBundle.primaryHi ||
+      (await fetchFreeEnToHi(cleanWord)) ||
+      cleanWord;
+    const wordForms = buildWordForms(cleanWord);
+
     return NextResponse.json({
       source: apiData
         ? "Free Open-Source Dictionary API (dictionaryapi.dev)"
@@ -692,7 +789,7 @@ export async function POST(req: NextRequest) {
       detectedInputType,
       originalQuery: rawQuery,
       entry: {
-        word: apiData?.word || englishWord,
+        word: cleanWord,
         phonetic,
         audioUrl,
         usSpelling,
@@ -704,7 +801,10 @@ export async function POST(req: NextRequest) {
         usAudioUrl,
         ukAudioUrl,
         allPartsOfSpeech,
-        hindiMeaning: hindiMeaning || (await fetchFreeEnToHi(englishWord)) || englishWord,
+        hindiMeaning: resolvedHindi,
+        hindiTranslit: googleBundle.translit,
+        wordForms,
+        translations: googleBundle.translations,
         synonyms,
         antonyms,
         howToUseEn,
