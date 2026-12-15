@@ -13,11 +13,15 @@ interface FreeApiPhonetic {
 interface FreeApiDefinition {
   definition?: string;
   example?: string;
+  synonyms?: string[];
+  antonyms?: string[];
 }
 
 interface FreeApiMeaning {
   partOfSpeech?: string;
   definitions?: FreeApiDefinition[];
+  synonyms?: string[];
+  antonyms?: string[];
 }
 
 interface FreeApiEntry {
@@ -171,6 +175,20 @@ const HINGLISH_HINDI_MAP: Record<
     howEn: "Use before 'to + Verb': 'Never hesitate to speak up in class.'",
     howHi: "'Don't hesitate to speak' की तरह बातचीत में लगाएं।",
   },
+  "face to face": {
+    en: "face to face",
+    hi: "आमने-सामने / साक्षात् / प्रत्यक्ष रूप से",
+    posHint: "Adverb / Adjective",
+    howEn: "Use after verbs like 'meet, talk, discuss' ('We met face to face') or hyphenated before a noun ('a face-to-face interview').",
+    howHi: "जब दो लोग सीधे सामने बैठकर या खड़े होकर बात करें तब प्रयोग करें ('We talked face to face' या 'face-to-face meeting')।",
+  },
+  "face-to-face": {
+    en: "face-to-face",
+    hi: "आमने-सामने का / प्रत्यक्ष",
+    posHint: "Adjective / Adverb",
+    howEn: "Place directly before a noun ('a face-to-face conversation') or after a verb ('meet face to face').",
+    howHi: "Noun से पहले ('face-to-face interview') या क्रिया के बाद ('talk face to face') लगाएं।",
+  },
 };
 
 function detectInputType(text: string): "hindi" | "hinglish" | "english" {
@@ -178,6 +196,17 @@ function detectInputType(text: string): "hindi" | "hinglish" | "english" {
   const lower = text.toLowerCase().trim();
   if (HINGLISH_HINDI_MAP[lower]) return "hinglish";
   return "english";
+}
+
+interface AiMeaningSense {
+  definition: string;
+  hindiDefinition?: string;
+  example?: string;
+}
+
+interface AiMeaningGroup {
+  partOfSpeech: string;
+  senses: AiMeaningSense[];
 }
 
 async function resolveWithAi(
@@ -192,20 +221,40 @@ async function resolveWithAi(
   fallbackPos: string;
   fallbackDef: string;
   fallbackExample: string;
+  synonyms?: string[];
+  antonyms?: string[];
+  allMeanings?: AiMeaningGroup[];
 } | null> {
-  const prompt = `A learner typed this search query into a Spoken English Dictionary: "${query}".
-It could be in pure English, Devanagari Hindi, or Romanized Hinglish (like "koshish", "bharosa", "tareef", "chinta", "udhaar").
-Identify the SINGLE best clean English base word (1 word preferred so an English dictionary API can look it up cleanly), explain its Hindi meaning cleanly, identify its main Part of Speech, and explain clearly HOW TO USE it in everyday spoken English.
+  const prompt = `A learner typed this search query into a Google-style English-Hindi Spoken Dictionary: "${query}".
+It could be a single English word, a multi-word English phrase/idiom (like "face to face", "give up", "piece of cake"), Devanagari Hindi, or Romanized Hinglish (like "koshish", "bharosa", "tareef").
+Keep multi-word English phrases intact! Do NOT truncate "face to face" to "face".
+Provide ALL distinct everyday meanings of "${query}" grouped by Part of Speech (just like Google Dictionary — e.g. Noun, Verb, Adjective), with BOTH clear English definition AND Hindi meaning for every sense, realistic spoken examples, up to 5 real Synonyms, up to 5 real Antonyms, and exact How-To-Use guidance.
+IMPORTANT: If "${query}" is commonly confused in pronunciation with another word (for example, "root" = जड़/मूल कारण vs "route" = रास्ता/मार्ग), ALSO add a clear "Homophone Note" sense inside allMeanings showing the sound-alike word's meaning ("route — रास्ता / मार्ग") so the learner gets complete clarity!
+Never leave "synonyms" or "antonyms" empty — always include 3-5 helpful synonyms and antonyms.
 Return ONLY valid JSON:
 {
-  "englishWord": "single English base word",
+  "englishWord": "exact English word or full English phrase (never cut a phrase to 1 word)",
   "detectedInputType": "hindi" | "hinglish" | "english",
-  "hindiMeaning": "clear Hindi meaning",
-  "fallbackPos": "Noun | Verb | Adjective | Adverb | Pronoun | Preposition | Conjunction",
-  "fallbackDef": "clear 1-sentence English definition",
+  "hindiMeaning": "all major Hindi meanings separated cleanly by commas",
+  "synonyms": ["synonym 1", "synonym 2", "synonym 3", "synonym 4"],
+  "antonyms": ["antonym 1", "antonym 2", "antonym 3", "antonym 4"],
+  "allMeanings": [
+    {
+      "partOfSpeech": "Noun | Verb | Adjective | Adverb | Phrase | Idiom",
+      "senses": [
+        {
+          "definition": "Clear English meaning #1",
+          "hindiDefinition": "सटीक हिंदी अर्थ #1",
+          "example": "Realistic everyday English sentence using the word/phrase"
+        }
+      ]
+    }
+  ],
+  "fallbackPos": "Noun | Verb | Adjective | Adverb | Phrase",
+  "fallbackDef": "primary English definition",
   "fallbackExample": "1 realistic spoken English sentence",
-  "howToUseEn": "1-2 clear sentences telling the learner exactly how and where to use this word in conversation",
-  "howToUseHi": "${bilingual ? "1-2 simple Hinglish/Hindi sentences telling how to place this word naturally in a sentence" : "concise English usage tip"}"
+  "howToUseEn": "1-2 clear sentences telling the learner exactly how and where to use this word/phrase in conversation",
+  "howToUseHi": "${bilingual ? "1-2 simple Hinglish/Hindi sentences telling how to place this word/phrase naturally in a sentence" : "concise English usage tip"}"
 }`;
 
   const groqKey = process.env.GROQ_API_KEY;
@@ -238,7 +287,7 @@ Return ONLY valid JSON:
   if (geminiKey) {
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${geminiKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -285,12 +334,15 @@ export async function POST(req: NextRequest) {
     let fallbackPos = localMapHit?.posHint || "Vocabulary";
     let fallbackDef = "";
     let fallbackExample = "";
+    let aiSynonyms: string[] = [];
+    let aiAntonyms: string[] = [];
+    let aiAllMeanings: AiMeaningGroup[] = [];
 
-    // Use AI to translate Hindi/Hinglish inputs cleanly + generate rich Hindi meaning & How-To-Use guidance
+    // Use AI to translate Hindi/Hinglish inputs cleanly + generate ALL meanings, synonyms, antonyms & How-To-Use
     const aiMeta = await resolveWithAi(rawQuery, bilingual);
     if (aiMeta) {
       if (!localMapHit && aiMeta.englishWord) {
-        englishWord = aiMeta.englishWord.trim().split(/\s+/)[0].replace(/[^\w-]/g, "") || rawQuery;
+        englishWord = aiMeta.englishWord.trim().replace(/[^\w\s'-]/g, "") || rawQuery;
       }
       detectedInputType = aiMeta.detectedInputType || detectedInputType;
       hindiMeaning = aiMeta.hindiMeaning || hindiMeaning;
@@ -299,16 +351,19 @@ export async function POST(req: NextRequest) {
       fallbackPos = aiMeta.fallbackPos || fallbackPos;
       fallbackDef = aiMeta.fallbackDef || "";
       fallbackExample = aiMeta.fallbackExample || "";
+      if (Array.isArray(aiMeta.synonyms)) aiSynonyms = aiMeta.synonyms.filter(Boolean);
+      if (Array.isArray(aiMeta.antonyms)) aiAntonyms = aiMeta.antonyms.filter(Boolean);
+      if (Array.isArray(aiMeta.allMeanings)) aiAllMeanings = aiMeta.allMeanings;
     }
 
-    // Query Free Open-Source Dictionary API (https://api.dictionaryapi.dev)
+    // Query Free Open-Source Dictionary API (https://api.dictionaryapi.dev) for single words / hyphenated entries
     let apiData: FreeApiEntry | null = null;
     try {
       const freeRes = await fetch(
         `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(
           englishWord.toLowerCase()
         )}`,
-        { signal: AbortSignal.timeout(7000) }
+        { signal: AbortSignal.timeout(6000) }
       );
       if (freeRes.ok) {
         const json = await freeRes.json();
@@ -327,14 +382,66 @@ export async function POST(req: NextRequest) {
     const audioUrl = apiData?.phonetics?.find((p) => p.audio)?.audio || "";
 
     const rawMeanings = Array.isArray(apiData?.meanings) ? apiData.meanings : [];
+    const apiSynonyms = new Set<string>(aiSynonyms);
+    const apiAntonyms = new Set<string>(aiAntonyms);
+    for (const m of rawMeanings) {
+      (m.synonyms || []).forEach((s) => apiSynonyms.add(s));
+      (m.antonyms || []).forEach((a) => apiAntonyms.add(a));
+      for (const d of m.definitions || []) {
+        (d.synonyms || []).forEach((s) => apiSynonyms.add(s));
+        (d.antonyms || []).forEach((a) => apiAntonyms.add(a));
+      }
+    }
+
+    // Supplement synonyms/antonyms from Free Open-Source Datamuse API if still sparse
+    if (!englishWord.includes(" ") && (apiSynonyms.size < 2 || apiAntonyms.size < 2)) {
+      try {
+        const [synRes, antRes] = await Promise.all([
+          apiSynonyms.size < 2
+            ? fetch(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(englishWord.toLowerCase())}&max=5`, {
+                signal: AbortSignal.timeout(4000),
+              })
+            : Promise.resolve(null),
+          apiAntonyms.size < 2
+            ? fetch(`https://api.datamuse.com/words?rel_ant=${encodeURIComponent(englishWord.toLowerCase())}&max=5`, {
+                signal: AbortSignal.timeout(4000),
+              })
+            : Promise.resolve(null),
+        ]);
+        if (synRes?.ok) {
+          const synJson = (await synRes.json()) as { word?: string }[];
+          synJson.forEach((item) => item.word && apiSynonyms.add(item.word));
+        }
+        if (antRes?.ok) {
+          const antJson = (await antRes.json()) as { word?: string }[];
+          antJson.forEach((item) => item.word && apiAntonyms.add(item.word));
+        }
+      } catch {
+        // ignore Datamuse timeout
+      }
+    }
+
     const meanings =
-      rawMeanings.length > 0
+      aiAllMeanings.length > 0
+        ? aiAllMeanings.slice(0, 4).map((m) => ({
+            partOfSpeech: m.partOfSpeech || fallbackPos,
+            definitions: (m.senses || []).slice(0, 3).map((s) => ({
+              definition: s.definition || fallbackDef || "Everyday spoken English meaning.",
+              hindiDefinition: s.hindiDefinition || "",
+              example:
+                s.example ||
+                fallbackExample ||
+                `I used "${englishWord}" naturally in conversation today.`,
+            })),
+          }))
+        : rawMeanings.length > 0
         ? rawMeanings.slice(0, 4).map((m) => ({
             partOfSpeech: m.partOfSpeech
               ? m.partOfSpeech.charAt(0).toUpperCase() + m.partOfSpeech.slice(1)
               : fallbackPos,
-            definitions: (m.definitions || []).slice(0, 2).map((d) => ({
+            definitions: (m.definitions || []).slice(0, 3).map((d) => ({
               definition: d.definition || fallbackDef || "Everyday spoken English word.",
+              hindiDefinition: "",
               example:
                 d.example ||
                 fallbackExample ||
@@ -348,7 +455,8 @@ export async function POST(req: NextRequest) {
                 {
                   definition:
                     fallbackDef ||
-                    `Common English word meaning "${hindiMeaning || englishWord}".`,
+                    `Common English expression meaning "${hindiMeaning || englishWord}".`,
+                  hindiDefinition: hindiMeaning || "",
                   example:
                     fallbackExample ||
                     `Please try using "${englishWord}" smoothly inside a short sentence today.`,
@@ -356,6 +464,9 @@ export async function POST(req: NextRequest) {
               ],
             },
           ];
+
+    const synonyms = Array.from(apiSynonyms).slice(0, 6);
+    const antonyms = Array.from(apiAntonyms).slice(0, 6);
 
     const allPartsOfSpeech = Array.from(
       new Set(meanings.map((m) => m.partOfSpeech).filter(Boolean))
@@ -381,6 +492,8 @@ export async function POST(req: NextRequest) {
         audioUrl,
         allPartsOfSpeech,
         hindiMeaning: hindiMeaning || `${englishWord} (Spoken Vocabulary)`,
+        synonyms,
+        antonyms,
         howToUseEn,
         howToUseHi,
         meanings,

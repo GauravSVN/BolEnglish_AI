@@ -28,6 +28,7 @@ interface ChatTurn {
 
 interface CoachFeedback {
   avoid: string;
+  mistakeSpot?: string;
   betterPhrasing: string;
   hindiTip: string;
   fluencyScore: number;
@@ -163,6 +164,7 @@ function PracticeLabInner() {
   const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<CoachFeedback>({
     avoid: "I am having 2 years experience.",
+    mistakeSpot: "Used 'am having' instead of simple 'have', and missed 'of' before 'experience'.",
     betterPhrasing: "I have 2 years of experience.",
     hindiTip:
       "Experience ya possession batate waqt 'am having' nahi, simple 'have' use karein.",
@@ -274,10 +276,26 @@ function PracticeLabInner() {
 
       const data = await res.json();
       const replyText = data.reply || "Great effort! Keep speaking.";
-      setMessages((prev) => [...prev, { role: "assistant", content: replyText }]);
+      const avoidText = String(data.avoid || "None — natural phrasing!");
+      const cleanBetter = String(data.betterPhrasing || trimmed);
+      const hasMistake =
+        avoidText.trim().length > 0 &&
+        !/^(none|no mistake)/i.test(avoidText.trim()) &&
+        cleanBetter.toLowerCase().trim() !== trimmed.toLowerCase().trim();
+
+      const spokenFeedbackMessage = hasMistake
+        ? `Correction: Instead of "${avoidText}", say "${cleanBetter}". ${replyText}`
+        : replyText;
+
+      const chatMessage = hasMistake
+        ? `❌ Mistake: "${avoidText}"\n✅ Say Instead: "${cleanBetter}"\n\n${replyText}`
+        : replyText;
+
+      setMessages((prev) => [...prev, { role: "assistant", content: chatMessage }]);
       setFeedback({
-        avoid: data.avoid || "None",
-        betterPhrasing: data.betterPhrasing || trimmed,
+        avoid: avoidText,
+        mistakeSpot: data.mistakeSpot || "",
+        betterPhrasing: cleanBetter,
         hindiTip: data.hindiTip || "Keep practicing daily!",
         fluencyScore: data.fluencyScore || 85,
         provider: data.provider || "built-in-coach",
@@ -287,7 +305,7 @@ function PracticeLabInner() {
       if (autoListenAfter && typeof window !== "undefined" && "speechSynthesis" in window) {
         setCallStateText("AI Speaking...");
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(replyText);
+        const u = new SpeechSynthesisUtterance(spokenFeedbackMessage);
         u.lang = "en-US";
         u.onend = () => {
           setCallStateText("Listening to you...");
@@ -295,7 +313,7 @@ function PracticeLabInner() {
         };
         window.speechSynthesis.speak(u);
       } else {
-        speakEnglish(replyText, 1.0);
+        speakEnglish(spokenFeedbackMessage, 0.95);
       }
 
       recordPracticeSession(
@@ -324,7 +342,103 @@ function PracticeLabInner() {
     }
     if (typeof window === "undefined") return;
 
-    if (!forPronunciation && !autoSubmitOnEnd) {
+    stopSpeaking();
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: (ev: {
+          results: ArrayLike<ArrayLike<{ transcript: string }>>;
+        }) => void;
+        onerror: (ev: { error?: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: (ev: {
+          results: ArrayLike<ArrayLike<{ transcript: string }>>;
+        }) => void;
+        onerror: (ev: { error?: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (SpeechRec) {
+      try {
+        const prevRec = recognitionRef.current as { stop?: () => void } | null;
+        if (prevRec?.stop) prevRec.stop();
+      } catch {
+        // ignore previous instance cleanup
+      }
+
+      let latestTranscript = "";
+      const recognition = new SpeechRec();
+      recognition.lang = "en-IN";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        latestTranscript = transcript;
+        if (forPronunciation) {
+          setSpokenDrill(transcript);
+        } else {
+          setInput(transcript);
+        }
+      };
+
+      recognition.onerror = (ev) => {
+        setIsListening(false);
+        const errCode = ev?.error || "mic-error";
+        if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+          setMicStatus("Microphone permission blocked — please allow mic access in browser/app settings.");
+        } else if (errCode === "no-speech") {
+          setMicStatus("No speech detected — tap 'Tap to Speak' and speak clearly near the mic.");
+        } else {
+          setMicStatus(`Mic issue (${errCode}) — tap again or type your sentence below.`);
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        const spoken = latestTranscript.trim();
+        if (!forPronunciation && spoken) {
+          setMicStatus("✓ Checking your pronunciation & grammar...");
+          void sendToCoach(spoken, autoSubmitOnEnd);
+        } else if (!forPronunciation && !spoken) {
+          setMicStatus((prev) =>
+            prev || "Didn't catch your voice — tap 'Tap to Speak' again or type below."
+          );
+        }
+      };
+
+      try {
+        setMicStatus("🎙️ Listening... Speak your English sentence clearly!");
+        setIsListening(true);
+        if (!forPronunciation) setJamRunning(true);
+        recognition.start();
+        recognitionRef.current = recognition;
+      } catch {
+        setIsListening(false);
+        setMicStatus("Could not start microphone — please allow mic permission and try again.");
+      }
+      return;
+    }
+
+    // Fallback when browser SpeechRecognition is unavailable: record audio clip
+    if (!forPronunciation && !autoSubmitOnEnd && navigator.mediaDevices?.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const recorder = new MediaRecorder(stream);
@@ -339,78 +453,14 @@ function PracticeLabInner() {
         };
         recorder.start();
         mediaRecorderRef.current = recorder;
+        setIsListening(true);
+        setMicStatus("🎙️ Recording audio... Speech-to-text unavailable on this browser, tap Stop & type to check.");
       } catch {
-        setMicStatus(
-          "Mic permission blocked or unavailable — you can still type below."
-        );
+        setMicStatus("Microphone unavailable — please type your English sentence below.");
       }
-    }
-
-    const win = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        continuous: boolean;
-        onresult: (ev: {
-          results: ArrayLike<ArrayLike<{ transcript: string }>>;
-        }) => void;
-        onerror: () => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        continuous: boolean;
-        onresult: (ev: {
-          results: ArrayLike<ArrayLike<{ transcript: string }>>;
-        }) => void;
-        onerror: () => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      };
-    };
-
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    let latestTranscript = "";
-    if (SpeechRec) {
-      const recognition = new SpeechRec();
-      recognition.lang = "en-IN";
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.onresult = (event) => {
-        let transcript = "";
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        latestTranscript = transcript;
-        if (forPronunciation) {
-          setSpokenDrill(transcript);
-        } else {
-          setInput(transcript);
-        }
-      };
-      recognition.onerror = () => {
-        setIsListening(false);
-      };
-      recognition.onend = () => {
-        setIsListening(false);
-        if (autoSubmitOnEnd && latestTranscript.trim()) {
-          void sendToCoach(latestTranscript.trim(), true);
-        }
-      };
-      recognition.start();
-      recognitionRef.current = recognition;
     } else {
-      setMicStatus(
-        "Browser SpeechRecognition unavailable — type text below to practice."
-      );
+      setMicStatus("Speech recognition unavailable in this browser — type your sentence below.");
     }
-
-    setIsListening(true);
-    if (!forPronunciation) setJamRunning(true);
   };
 
   const stopVoiceCapture = () => {
@@ -638,7 +688,7 @@ function PracticeLabInner() {
                     className="ml-auto max-w-[85%] bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] rounded-2xl p-4 text-sm shadow-sm font-medium"
                   >
                     <p className="text-[11px] opacity-85 mb-1 font-bold">You</p>
-                    <p>{m.content}</p>
+                    <p className="whitespace-pre-line">{m.content}</p>
                   </div>
                 ) : (
                   <div
@@ -656,7 +706,7 @@ function PracticeLabInner() {
                         <Volume2 className="w-3.5 h-3.5" /> Listen
                       </button>
                     </div>
-                    <p>{m.content}</p>
+                    <p className="whitespace-pre-line">{m.content}</p>
                   </div>
                 )
               )}
@@ -776,11 +826,16 @@ function PracticeLabInner() {
               </div>
 
               <div className="text-xs space-y-2.5">
-                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-400/30">
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-400/30 space-y-1">
                   <p className="font-semibold text-[#E11D48] dark:text-[#FB7185]">
-                    ❌ Avoid Saying:
+                    ❌ Exact Mistake / Avoid:
                   </p>
-                  <p className="mt-0.5">{feedback.avoid}</p>
+                  <p>{feedback.avoid}</p>
+                  {feedback.mistakeSpot && (
+                    <p className="text-[11px] text-[#3E564D] dark:text-[#DCE6E1] pt-0.5">
+                      <strong>📍 Where &amp; Why:</strong> {feedback.mistakeSpot}
+                    </p>
+                  )}
                 </div>
                 <div className="p-3 rounded-xl bg-[#CED46A]/30 dark:bg-[#CED46A]/10 border border-[#07553B]/30 dark:border-[#CED46A]/35">
                   <div className="flex items-center justify-between">

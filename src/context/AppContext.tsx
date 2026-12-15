@@ -117,6 +117,17 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
+function pickFresherState(a: StudentState, b: StudentState): StudentState {
+  if (!a.lastActiveDate) return b;
+  if (!b.lastActiveDate) return a;
+  const diff = diffCalendarDays(b.lastActiveDate, a.lastActiveDate);
+  if (diff > 0) return a;
+  if (diff < 0) return b;
+  return (b.streakDays || 0) > (a.streakDays || 0) || (b.xpPoints || 0) > (a.xpPoints || 0)
+    ? b
+    : a;
+}
+
 function getStorageKey(email: string | null) {
   return `${STORAGE_PREFIX}_${email ? email.toLowerCase() : "guest"}`;
 }
@@ -180,15 +191,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (data.user?.email) {
           setUserEmail(data.user.email);
           const todayKey = getLocalDateKey();
-          if (data.studentState) {
-            const merged = { ...DEFAULT_STATE, ...data.studentState } as StudentState;
-            const { state: synced, changed } = applyDailyStreak(merged, todayKey);
+          let localCached: StudentState | null = null;
+          try {
+            const rawLocal = localStorage.getItem(getStorageKey(data.user.email));
+            if (rawLocal) {
+              localCached = { ...DEFAULT_STATE, ...JSON.parse(rawLocal) } as StudentState;
+            }
+          } catch {
+            localCached = null;
+          }
+
+          if (data.studentState || localCached) {
+            const serverMerged = data.studentState
+              ? ({ ...DEFAULT_STATE, ...data.studentState } as StudentState)
+              : null;
+            const bestState =
+              serverMerged && localCached
+                ? pickFresherState(serverMerged, localCached)
+                : serverMerged || (localCached as StudentState);
+            const { state: synced, changed } = applyDailyStreak(bestState, todayKey);
             setStudent(synced);
             localStorage.setItem(
               getStorageKey(data.user.email),
               JSON.stringify(synced)
             );
-            if (changed) {
+            if (changed || !serverMerged || bestState === localCached) {
               void fetch("/api/auth/me", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -196,23 +223,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               }).catch(() => {});
             }
           } else {
-            const cached = localStorage.getItem(getStorageKey(data.user.email));
-            if (cached) {
-              try {
-                const parsed = { ...DEFAULT_STATE, ...JSON.parse(cached) } as StudentState;
-                const { state: synced, changed } = applyDailyStreak(parsed, todayKey);
-                setStudent(synced);
-                if (changed) {
-                  localStorage.setItem(
-                    getStorageKey(data.user.email),
-                    JSON.stringify(synced)
-                  );
-                }
-                return;
-              } catch {
-                // fallback to name from verified session
-              }
-            }
             setStudent({
               ...DEFAULT_STATE,
               name: data.user.name || data.user.email.split("@")[0] || "Learner",
@@ -242,6 +252,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     void refreshSession();
   }, [refreshSession]);
+
+  // Automatically increment streak when date rolls over while app stays open or wakes up
+  useEffect(() => {
+    const syncStreakOnRollover = () => {
+      const todayKey = getLocalDateKey();
+      setStudent((prev) => {
+        const { state: synced, changed } = applyDailyStreak(prev, todayKey);
+        if (!changed) return prev;
+        try {
+          localStorage.setItem(getStorageKey(userEmail), JSON.stringify(synced));
+        } catch {
+          // ignore
+        }
+        if (userEmail && !createClient()) {
+          void fetch("/api/auth/me", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ studentState: synced }),
+          }).catch(() => {});
+        }
+        return synced;
+      });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") syncStreakOnRollover();
+    };
+    window.addEventListener("focus", syncStreakOnRollover);
+    document.addEventListener("visibilitychange", handleVisibility);
+    const timer = setInterval(syncStreakOnRollover, 60_000);
+    return () => {
+      window.removeEventListener("focus", syncStreakOnRollover);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      clearInterval(timer);
+    };
+  }, [userEmail]);
 
   const persistStudent = (next: StudentState) => {
     const { state: synced } = applyDailyStreak(next, getLocalDateKey());

@@ -15,12 +15,15 @@ interface DictionaryResult {
     audioUrl?: string;
     allPartsOfSpeech: string[];
     hindiMeaning: string;
+    synonyms?: string[];
+    antonyms?: string[];
     howToUseEn: string;
     howToUseHi: string;
     meanings: {
       partOfSpeech: string;
       definitions: {
         definition: string;
+        hindiDefinition?: string;
         example: string;
       }[];
     }[];
@@ -28,12 +31,12 @@ interface DictionaryResult {
 }
 
 const SAMPLE_SEARCHES = [
+  "face to face",
   "koshish",
   "ईमानदार",
-  "bharosa",
   "hesitate",
   "compliment",
-  "samajhna",
+  "bharosa",
 ];
 
 export function FreeDictionaryBox() {
@@ -215,6 +218,11 @@ export function FreeDictionaryBox() {
                 {m.definitions.map((d, dIdx) => (
                   <div key={dIdx} className="space-y-1 text-xs">
                     <p className="font-medium">• {d.definition}</p>
+                    {bilingual && d.hindiDefinition && (
+                      <p className="font-hindi text-[#07553B] dark:text-[#CED46A] pl-2.5">
+                        → {d.hindiDefinition}
+                      </p>
+                    )}
                     {d.example && (
                       <div className="flex items-center justify-between gap-2 pl-2 border-l-2 border-[#07553B]/40 dark:border-[#CED46A]/50">
                         <p className="italic text-[#3E564D] dark:text-[#9EB5AB]">
@@ -235,6 +243,52 @@ export function FreeDictionaryBox() {
               </div>
             ))}
           </div>
+
+          {/* Google-Style Synonyms & Antonyms */}
+          {((result.entry.synonyms && result.entry.synonyms.length > 0) ||
+            (result.entry.antonyms && result.entry.antonyms.length > 0)) && (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {result.entry.synonyms && result.entry.synonyms.length > 0 && (
+                <div className="sub-box rounded-xl p-3.5 space-y-2">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
+                    Synonyms {bilingual ? "(समानार्थी शब्द)" : ""}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.entry.synonyms.map((syn) => (
+                      <button
+                        key={syn}
+                        type="button"
+                        onClick={() => void runSearch(syn)}
+                        className="px-2.5 py-1 rounded-full nested-box text-xs font-semibold hover:border-[#07553B] dark:hover:border-[#CED46A]"
+                      >
+                        {syn}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {result.entry.antonyms && result.entry.antonyms.length > 0 && (
+                <div className="sub-box rounded-xl p-3.5 space-y-2">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-rose-700 dark:text-rose-300">
+                    Antonyms {bilingual ? "(विलोम शब्द)" : ""}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.entry.antonyms.map((ant) => (
+                      <button
+                        key={ant}
+                        type="button"
+                        onClick={() => void runSearch(ant)}
+                        className="px-2.5 py-1 rounded-full nested-box text-xs font-semibold hover:border-rose-500"
+                      >
+                        {ant}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Dedicated "How to Use This Word" Section Underneath */}
           <div className="bg-[#CED46A]/25 dark:bg-[#CED46A]/10 border border-[#07553B]/30 dark:border-[#CED46A]/40 rounded-xl p-4 space-y-1.5">
