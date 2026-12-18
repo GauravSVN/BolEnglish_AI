@@ -1,3 +1,18 @@
+let activeUtterance: SpeechSynthesisUtterance | null = null;
+let speakTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function pickVoiceForLang(
+  lang: "en-US" | "en-GB" | "en-IN"
+): SpeechSynthesisVoice | undefined {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return undefined;
+  const voices = window.speechSynthesis.getVoices();
+  const target = lang.toLowerCase();
+  return (
+    voices.find((v) => v.lang.toLowerCase() === target) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(target.slice(0, 2)))
+  );
+}
+
 export function speakEnglish(
   text: string,
   rate = 1.0,
@@ -6,11 +21,26 @@ export function speakEnglish(
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     return false;
   }
+  if (speakTimer) clearTimeout(speakTimer);
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+  if (window.speechSynthesis.paused) {
+    window.speechSynthesis.resume();
+  }
+  speakTimer = setTimeout(() => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = rate;
+    const voice = pickVoiceForLang(lang);
+    if (voice) utterance.voice = voice;
+    activeUtterance = utterance;
+    utterance.onend = () => {
+      if (activeUtterance === utterance) activeUtterance = null;
+    };
+    utterance.onerror = () => {
+      if (activeUtterance === utterance) activeUtterance = null;
+    };
+    window.speechSynthesis.speak(utterance);
+  }, 40);
   return true;
 }
 

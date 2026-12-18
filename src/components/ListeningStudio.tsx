@@ -20,7 +20,7 @@ import {
 } from "@/data/listening";
 import { LearningLevel } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
-import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { pickVoiceForLang, speakEnglish, stopSpeaking } from "@/lib/speech";
 import { useApp } from "@/context/AppContext";
 
 function extractYouTubeId(url: string): string | null {
@@ -52,7 +52,10 @@ export function ListeningStudio() {
 
   // Quiz state
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [audioNotice, setAudioNotice] = useState("");
   const playCancelledRef = useRef(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const stepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const filteredTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -86,6 +89,11 @@ export function ListeningStudio() {
 
   const stopAllAudio = () => {
     playCancelledRef.current = true;
+    if (stepTimerRef.current) {
+      clearTimeout(stepTimerRef.current);
+      stepTimerRef.current = null;
+    }
+    utteranceRef.current = null;
     setIsPlayingAll(false);
     setActiveLineIdx(null);
     stopSpeaking();
@@ -93,43 +101,67 @@ export function ListeningStudio() {
 
   const selectTrack = (id: string) => {
     stopAllAudio();
+    setAudioNotice("");
     setActiveId(id);
     setQuizAnswers({});
   };
 
-  const playFullTrack = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    stopAllAudio();
-    playCancelledRef.current = false;
-    setIsPlayingAll(true);
+  const playFullTrack = (
+    startIdx = 0,
+    overrideRate = rate,
+    overrideAccent = accent
+  ) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setAudioNotice("Your browser does not support built-in speech audio. Use the YouTube video player below.");
+      return;
+    }
+    setAudioNotice("");
+    playCancelledRef.current = true;
+    if (stepTimerRef.current) clearTimeout(stepTimerRef.current);
+    window.speechSynthesis.cancel();
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
 
     const speakStep = (idx: number) => {
       if (playCancelledRef.current || idx >= activeTrack.lines.length) {
         setIsPlayingAll(false);
         setActiveLineIdx(null);
+        utteranceRef.current = null;
         if (!playCancelledRef.current) {
           recordPracticeSession("listening", activeTrack.level, activeTrack.title, 90);
         }
         return;
       }
+
       setActiveLineIdx(idx);
-      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(activeTrack.lines[idx].en);
-      u.lang = accent;
-      u.rate = rate;
+      u.lang = overrideAccent;
+      u.rate = overrideRate;
+      const voice = pickVoiceForLang(overrideAccent);
+      if (voice) u.voice = voice;
+      utteranceRef.current = u;
+
       u.onend = () => {
-        if (!playCancelledRef.current) {
-          speakStep(idx + 1);
+        if (!playCancelledRef.current && utteranceRef.current === u) {
+          stepTimerRef.current = setTimeout(() => speakStep(idx + 1), 80);
         }
       };
       u.onerror = () => {
-        setIsPlayingAll(false);
-        setActiveLineIdx(null);
+        if (!playCancelledRef.current && utteranceRef.current === u) {
+          setIsPlayingAll(false);
+          setActiveLineIdx(null);
+          utteranceRef.current = null;
+        }
       };
       window.speechSynthesis.speak(u);
     };
 
-    speakStep(0);
+    stepTimerRef.current = setTimeout(() => {
+      playCancelledRef.current = false;
+      setIsPlayingAll(true);
+      speakStep(startIdx);
+    }, 60);
   };
 
   const handleLoadVideo = (e: React.FormEvent) => {
@@ -284,7 +316,7 @@ export function ListeningStudio() {
               {!isPlayingAll ? (
                 <button
                   type="button"
-                  onClick={playFullTrack}
+                  onClick={() => playFullTrack(0)}
                   className="px-4 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
                 >
                   <Play className="w-3.5 h-3.5" /> Play Full Speech
@@ -304,7 +336,12 @@ export function ListeningStudio() {
                   <button
                     key={r}
                     type="button"
-                    onClick={() => setRate(r)}
+                    onClick={() => {
+                      setRate(r);
+                      if (isPlayingAll) {
+                        playFullTrack(activeLineIdx ?? 0, r, accent);
+                      }
+                    }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                       rate === r
                         ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
@@ -327,7 +364,12 @@ export function ListeningStudio() {
                   <button
                     key={code}
                     type="button"
-                    onClick={() => setAccent(code)}
+                    onClick={() => {
+                      setAccent(code);
+                      if (isPlayingAll) {
+                        playFullTrack(activeLineIdx ?? 0, rate, code);
+                      }
+                    }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                       accent === code
                         ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
@@ -355,6 +397,11 @@ export function ListeningStudio() {
                 )}
               </button>
             </div>
+            {audioNotice && (
+              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                {audioNotice}
+              </p>
+            )}
 
             {/* Transcript / Line-by-Line Audio */}
             {hideTranscript ? (
