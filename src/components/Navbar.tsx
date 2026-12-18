@@ -13,6 +13,9 @@ const NAV_ITEMS = [
   { href: "/courses", label: "Courses", mobileIcon: "📚", mobileLabel: "Courses" },
   { href: "/mastery", label: "46 Topics", mobileIcon: "🧠", mobileLabel: "Topics" },
   { href: "/listening", label: "Listening", mobileIcon: "🎧", mobileLabel: "Listen" },
+  { href: "/reading", label: "Reading", mobileIcon: "📖", mobileLabel: "Read" },
+  { href: "/writing", label: "Writing", mobileIcon: "✍️", mobileLabel: "Write" },
+  { href: "/gd-interview", label: "GD & PD", mobileIcon: "💼", mobileLabel: "GD & PD" },
   { href: "/practice-lab", label: "AI Lab", mobileIcon: "🎙️", mobileLabel: "AI Lab" },
   { href: "/vocabulary", label: "Vocabulary", mobileIcon: "🃏", mobileLabel: "Vocab" },
   { href: "/fun-tests", label: "Fun Tests", mobileIcon: "🎮", mobileLabel: "Games" },
@@ -57,15 +60,15 @@ export function Navbar() {
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <nav className="hidden lg:flex flex-wrap items-center gap-0.5 text-xs font-medium min-w-0">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 className={
                   isActive(item.href)
-                    ? "px-3 py-2 rounded-xl whitespace-nowrap bg-[#CED46A]/45 border border-[#07553B]/25 dark:bg-[#CED46A]/20 dark:border-[#CED46A]/40 text-[#07553B] dark:text-[#CED46A] font-bold transition-colors"
-                    : "px-3 py-2 rounded-xl whitespace-nowrap text-[#3E564D] dark:text-[#D5E3DC] hover:text-[#07553B] dark:hover:text-[#CED46A] transition-colors"
+                    ? "px-2.5 py-1.5 rounded-xl whitespace-nowrap bg-[#CED46A]/45 border border-[#07553B]/25 dark:bg-[#CED46A]/20 dark:border-[#CED46A]/40 text-[#07553B] dark:text-[#CED46A] font-bold transition-colors"
+                    : "px-2.5 py-1.5 rounded-xl whitespace-nowrap text-[#3E564D] dark:text-[#D5E3DC] hover:text-[#07553B] dark:hover:text-[#CED46A] transition-colors"
                 }
               >
                 {item.label}
