@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/level-test", label: "Level Test", mobileIcon: "🎯", mobileLabel: "Test" },
   { href: "/courses", label: "Courses", mobileIcon: "📚", mobileLabel: "Courses" },
   { href: "/mastery", label: "46 Topics", mobileIcon: "🧠", mobileLabel: "Topics" },
+  { href: "/listening", label: "Listening", mobileIcon: "🎧", mobileLabel: "Listen" },
   { href: "/practice-lab", label: "AI Lab", mobileIcon: "🎙️", mobileLabel: "AI Lab" },
   { href: "/vocabulary", label: "Vocabulary", mobileIcon: "🃏", mobileLabel: "Vocab" },
   { href: "/fun-tests", label: "Fun Tests", mobileIcon: "🎮", mobileLabel: "Games" },

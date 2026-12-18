@@ -26,6 +26,12 @@ export function Footer() {
               Courses
             </Link>
             <Link
+              href="/listening"
+              className="hover:text-[#07553B] dark:hover:text-[#CED46A]"
+            >
+              Listening
+            </Link>
+            <Link
               href="/practice-lab"
               className="hover:text-[#07553B] dark:hover:text-[#CED46A]"
             >
