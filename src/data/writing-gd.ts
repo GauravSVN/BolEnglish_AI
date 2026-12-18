@@ -63,16 +63,19 @@ export const WRITING_MISTAKES_AVOID: WritingMistakeRule[] = [
 export interface WritingPromptTask {
   id: string;
   level: LearningLevel;
+  category: "Office & Email" | "Opinion & Essay" | "Story & Creative" | "Daily Life";
   title: string;
   hindiTitle: string;
   promptEn: string;
   sampleAnswer: string;
+  relatedLinks?: { label: string; url: string }[];
 }
 
 export const WRITING_PROMPTS: WritingPromptTask[] = [
   {
     id: "wp-1",
     level: "beginner",
+    category: "Office & Email",
     title: "Leave Application / Sick Leave Message",
     hindiTitle: "छुट्टी के लिए विनम्र मैसेज लिखें",
     promptEn: "Write 3–4 polite lines to your manager or teacher asking for 1 day of leave due to fever.",
@@ -82,6 +85,7 @@ export const WRITING_PROMPTS: WritingPromptTask[] = [
   {
     id: "wp-2",
     level: "intermediate",
+    category: "Office & Email",
     title: "Follow-Up After Job Interview",
     hindiTitle: "इंटरव्यू के बाद प्रोफेशनल फॉलो-अप ईमेल",
     promptEn: "Write a short thank-you and follow-up message after attending an HR/tech interview.",
@@ -91,11 +95,32 @@ export const WRITING_PROMPTS: WritingPromptTask[] = [
   {
     id: "wp-3",
     level: "advanced",
+    category: "Opinion & Essay",
     title: "Opinion Paragraph: AI in Education",
     hindiTitle: "विचार पैराग्राफ: शिक्षा में AI की भूमिका",
     promptEn: "Write 4–5 structured sentences sharing your opinion on how AI helps students learn faster.",
     sampleAnswer:
       "In my opinion, AI tools are transforming how students practice languages. Instead of waiting for weekly feedback, learners can get instant grammar and pronunciation corrections anytime. However, students must still practice speaking aloud daily to build real confidence.",
+  },
+  {
+    id: "wp-4",
+    level: "intermediate",
+    category: "Story & Creative",
+    title: "Short Mystery / Story Paragraph",
+    hindiTitle: "छोटी रहस्य या कहानी का पैराग्राफ लिखें",
+    promptEn: "Write 4–5 sentences describing an unexpected surprise during a late evening train journey.",
+    sampleAnswer:
+      "Last Friday, I boarded the evening train during heavy rain. Halfway through the journey, the lights flickered and the train stopped near a quiet valley. While waiting, I started a warm conversation with an elderly writer sitting across from me, and his stories made the delay unforgettable.",
+  },
+  {
+    id: "wp-5",
+    level: "beginner",
+    category: "Daily Life",
+    title: "Gratitude & Daily Routine Reflection",
+    hindiTitle: "आभार और दिनचर्या पर 4–5 वाक्य लिखें",
+    promptEn: "Write 4 simple sentences about one habit that keeps your mind calm and productive.",
+    sampleAnswer:
+      "Every morning, I spend ten quiet minutes planning my day before checking my phone. This simple habit keeps me calm and focused. It also helps me finish my important tasks on time.",
   },
 ];
 

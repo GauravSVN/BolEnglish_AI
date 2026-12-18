@@ -2,13 +2,21 @@ import { LearningLevel } from "@/types/learning";
 
 export interface ReadingArticle {
   id: string;
-  category: "Daily Life" | "Career & Tech" | "Motivation" | "Social & Culture" | "Story";
+  category:
+    | "Daily Life"
+    | "Career & Tech"
+    | "Motivation"
+    | "Social & Culture"
+    | "Spiritual"
+    | "Horror & Mystery"
+    | "Novels & Fiction";
   level: LearningLevel;
   title: string;
   hindiTitle: string;
   readMinutes: number;
   paragraphs: { en: string; hi: string }[];
   keyWords: { word: string; meaningHi: string; usage: string }[];
+  relatedLinks?: { label: string; url: string }[];
   checkQuestion: {
     question: string;
     options: string[];
@@ -152,7 +160,7 @@ export const DAILY_READING_ARTICLES: ReadingArticle[] = [
   },
   {
     id: "read-5",
-    category: "Story",
+    category: "Novels & Fiction",
     level: "advanced",
     title: "Turning Rejection Into Preparation",
     hindiTitle: "असफलता को तैयारी में बदलना",
@@ -181,6 +189,70 @@ export const DAILY_READING_ARTICLES: ReadingArticle[] = [
       ],
       correctIndex: 1,
       explanationHi: "अर्जुन ने रोज़ 2 मिनट खुद को रिकॉर्ड करके अपनी गलतियाँ सुधारीं।",
+    },
+  },
+  {
+    id: "read-6",
+    category: "Spiritual",
+    level: "intermediate",
+    title: "The Power of Silent Mornings & Gratitude",
+    hindiTitle: "शांत सुबह और कृतज्ञता की शक्ति (Spiritual Reading)",
+    readMinutes: 3,
+    paragraphs: [
+      {
+        en: "Before checking notifications or rushing into daily worries, spending ten quiet minutes in gratitude transforms how your mind handles pressure. Spiritual thinkers call this 'anchoring the morning'.",
+        hi: "सुबह उठते ही फोन नोटिफिकेशन देखने या दिन की चिंताओं में उलझने से पहले, दस शांत मिनट कृतज्ञता में बिताना आपके मन के दबाव को बदल देता है। आध्यात्मिक चिंतक इसे 'सुबह को स्थिर करना' कहते हैं।",
+      },
+      {
+        en: "When you appreciate what you already have—health, family, and the chance to learn—fear shrinks and clarity grows. A peaceful mind always speaks with greater warmth and confidence.",
+        hi: "जब आप उन चीज़ों की कद्र करते हैं जो आपके पास पहले से हैं—स्वास्थ्य, परिवार और सीखने का अवसर—तो डर कम होता है और स्पष्टता बढ़ती है। शांत मन हमेशा अधिक आत्मीयता और आत्मविश्वास से बोलता है।",
+      },
+    ],
+    keyWords: [
+      { word: "Gratitude", meaningHi: "कृतज्ञता / आभार", usage: "Start your morning with gratitude." },
+      { word: "Anchoring", meaningHi: "स्थिर करना / मज़बूत आधार देना", usage: "Silence helps in anchoring the mind." },
+      { word: "Warmth", meaningHi: "आत्मीयता / स्नेह", usage: "Speak with warmth and respect." },
+    ],
+    relatedLinks: [
+      { label: "YouTube: Spiritual Morning Talks", url: "https://www.youtube.com/results?search_query=spiritual+morning+gratitude+english+speech" },
+    ],
+    checkQuestion: {
+      question: "What happens when we appreciate what we already have?",
+      options: ["Fear shrinks and clarity grows", "Worry increases", "We stop learning"],
+      correctIndex: 0,
+      explanationHi: "दूसरे पैराग्राफ में बताया गया: 'fear shrinks and clarity grows.'",
+    },
+  },
+  {
+    id: "read-7",
+    category: "Horror & Mystery",
+    level: "intermediate",
+    title: "The Locked Room at Willow Inn (Mystery Story)",
+    hindiTitle: "विलो इन का बंद कमरा (रहस्य व हॉरर कहानी)",
+    readMinutes: 4,
+    paragraphs: [
+      {
+        en: "During a heavy monsoon night, traveler Kabir checked into an old hillside guesthouse called Willow Inn. The reception desk was empty except for a brass bell and a note that read: 'Room 4 is yours. Do not answer knocks after midnight.'",
+        hi: "एक भारी मानसून की रात को, यात्री कबीर 'विलो इन' नाम के एक पुराने पहाड़ी गेस्टहाउस में ठहरा। रिसेप्शन डेस्क खाली थी, वहाँ बस एक पीतल की घंटी और एक पर्ची थी: 'कमरा 4 आपका है। आधी रात के बाद दस्तक का जवाब न दें।'",
+      },
+      {
+        en: "At precisely twelve fifteen, three slow knocks echoed on his wooden door. Heart racing, Kabir peeked through the keyhole and saw nobody—only a warm cup of ginger tea left steaming on a silver tray beside a note welcoming him from the caretaker.",
+        hi: "ठीक सवा बारह बजे उसके लकड़ी के दरवाज़े पर तीन धीमी दस्तक हुईं। तेज़ धड़कते दिल से कबीर ने कीहोल से झाँका तो वहाँ कोई नहीं था—बस चाँदी की ट्रे में भाप छोड़ती अदरक की गर्म चाय और केयरटेकर का स्वागत नोट रखा था।",
+      },
+    ],
+    keyWords: [
+      { word: "Precisely", meaningHi: "ठीक / सटीक समय पर", usage: "The meeting began at precisely 10 AM." },
+      { word: "Echoed", meaningHi: "गूँजा", usage: "Footsteps echoed in the empty hall." },
+      { word: "Steaming", meaningHi: "भाप छोड़ता हुआ (गर्म)", usage: "She served steaming hot tea." },
+    ],
+    relatedLinks: [
+      { label: "YouTube: Mystery Stories in English", url: "https://www.youtube.com/results?search_query=english+mystery+story+reading+practice" },
+    ],
+    checkQuestion: {
+      question: "What did Kabir actually see outside his door at 12:15?",
+      options: ["A ghost", "A warm cup of ginger tea and a welcome note", "Another traveler"],
+      correctIndex: 1,
+      explanationHi: "दरवाज़े के बाहर केयरटेकर द्वारा रखी गई अदरक की चाय और स्वागत नोट था।",
     },
   },
 ];
