@@ -3,10 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Grid,
   HelpCircle,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Volume2,
   BookOpen,
@@ -71,6 +74,7 @@ export function MasteryTopicHub({
   );
   const [selectedModule, setSelectedModule] = useState<"all" | PdfModuleId>("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [showFilters, setShowFilters] = useState(Boolean(initialSkill));
   const defaultTopicForLevel = useMemo(
     () =>
       ALL_46_TOPICS.find(
@@ -355,70 +359,162 @@ export function MasteryTopicHub({
         </div>
       )}
 
-      {/* Filter Bar + Clickable Level Syllabus Jump List */}
-      <div className="surface-card rounded-2xl p-4 space-y-3">
-        {!lockedLevel ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-3">
-            <div className="flex flex-wrap gap-1.5">
-              {(["all", "beginner", "intermediate", "advanced"] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setLevelFilter(lvl)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors ${
-                    levelFilter === lvl
-                      ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
-                      : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
-                  }`}
-                >
-                  {lvl === "all"
-                    ? `All Levels (${ALL_46_TOPICS.length})`
-                    : `${lvl} (${ALL_46_TOPICS.filter((t) => t.level === lvl).length})`}
-                </button>
-              ))}
-            </div>
-            <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
-              Click any topic chip below to jump straight in!
-            </span>
+      {/* Compact Topic Navigator + Optional Filters */}
+      <div className="surface-card rounded-2xl p-3.5 sm:p-4 space-y-3 min-w-0 w-full overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search topic # or keyword (e.g. Tense, 19, Modals)..."
+              className="w-full min-w-0 pl-9 pr-3 py-2 rounded-xl nested-box text-xs focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+            />
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-2.5">
-            <p className="text-xs font-bold text-[#07553B] dark:text-[#CED46A] capitalize">
-              📚 {lockedLevel} Syllabus Topics ({levelScopedTopics.length} Topics — Click any to jump directly)
-            </p>
-            <span className="text-[11px] font-bold text-[#3E564D] dark:text-[#9EB5AB]">
-              Done: {levelScopedTopics.filter((t) => doneTopics.includes(t.id)).length}/{levelScopedTopics.length}
-            </span>
-          </div>
-        )}
 
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#B7C7BC]/60 dark:border-[#1D4D3A] pb-2.5">
-          <button
-            type="button"
-            onClick={() => setSkillFilter("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-              skillFilter === "all"
-                ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
-                : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
-            }`}
-          >
-            All Spoken Skills (LSRW)
-          </button>
-          {LSRW_PILLARS.map((pillar) => (
+          <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0">
             <button
-              key={pillar.id}
               type="button"
-              onClick={() => setSkillFilter(pillar.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                skillFilter === pillar.id
+              onClick={() => setShowFilters((s) => !s)}
+              className={`px-3 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors ${
+                showFilters || levelFilter !== "all" || skillFilter !== "all" || selectedModule !== "all"
                   ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
                   : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
               }`}
             >
-              {pillar.icon} {pillar.label}
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filters</span>
+              {((!lockedLevel && levelFilter !== "all" ? 1 : 0) +
+                (skillFilter !== "all" ? 1 : 0) +
+                (selectedModule !== "all" ? 1 : 0)) > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-[#CED46A] text-[#04140E] text-[10px]">
+                  {(!lockedLevel && levelFilter !== "all" ? 1 : 0) +
+                    (skillFilter !== "all" ? 1 : 0) +
+                    (selectedModule !== "all" ? 1 : 0)}
+                </span>
+              )}
             </button>
-          ))}
+
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                disabled={filteredTopics.length <= 1}
+                onClick={() => {
+                  if (filteredTopics.length === 0) return;
+                  const prevIdx =
+                    activeIndexInList > 0
+                      ? activeIndexInList - 1
+                      : filteredTopics.length - 1;
+                  selectTopic(filteredTopics[prevIdx].id);
+                }}
+                className="p-2 rounded-xl nested-box text-xs font-bold disabled:opacity-40"
+                title="Previous Topic"
+                aria-label="Previous Topic"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                disabled={filteredTopics.length <= 1}
+                onClick={() => {
+                  if (filteredTopics.length === 0) return;
+                  const nextIdx =
+                    activeIndexInList >= 0 && activeIndexInList < filteredTopics.length - 1
+                      ? activeIndexInList + 1
+                      : 0;
+                  selectTopic(filteredTopics[nextIdx].id);
+                }}
+                className="px-3 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40"
+                title="Next Topic"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
+
+        {showFilters && (
+          <div className="pt-2 border-t border-[#B7C7BC]/60 dark:border-[#1D4D3A] space-y-2.5 min-w-0">
+            {!lockedLevel && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+                {(["all", "beginner", "intermediate", "advanced"] as const).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setLevelFilter(lvl)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize whitespace-nowrap shrink-0 transition-colors ${
+                      levelFilter === lvl
+                        ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                        : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                    }`}
+                  >
+                    {lvl === "all"
+                      ? `All Levels (${ALL_46_TOPICS.length})`
+                      : `${lvl} (${ALL_46_TOPICS.filter((t) => t.level === lvl).length})`}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+              <button
+                type="button"
+                onClick={() => setSkillFilter("all")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                  skillFilter === "all"
+                    ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                    : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                }`}
+              >
+                All Skills (LSRW)
+              </button>
+              {LSRW_PILLARS.map((pillar) => (
+                <button
+                  key={pillar.id}
+                  type="button"
+                  onClick={() => setSkillFilter(pillar.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    skillFilter === pillar.id
+                      ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                      : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                  }`}
+                >
+                  {pillar.icon} {pillar.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap">
+              <button
+                type="button"
+                onClick={() => setSelectedModule("all")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                  selectedModule === "all"
+                    ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                    : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                }`}
+              >
+                All Modules ({levelScopedTopics.length})
+              </button>
+              {PDF_MODULES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setSelectedModule(m.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                    selectedModule === m.id
+                      ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                      : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                  }`}
+                >
+                  {m.badge}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {skillFilter !== "all" && (() => {
           const activePillar = LSRW_PILLARS.find((p) => p.id === skillFilter);
@@ -437,53 +533,12 @@ export function MasteryTopicHub({
           );
         })()}
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedModule("all")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                selectedModule === "all"
-                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
-                  : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
-              }`}
-            >
-              All ({levelScopedTopics.length})
-            </button>
-            {PDF_MODULES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setSelectedModule(m.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                  selectedModule === m.id
-                    ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
-                    : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
-                }`}
-              >
-                {m.badge}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative md:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Jump to topic # or keyword..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl nested-box text-xs focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
-            />
-          </div>
-        </div>
-
-        {/* Clickable Level Topic List (Compact wrapped grid when in a course track, crisp horizontal scroller on Mastery) */}
+        {/* Clickable Topic Jump Strip */}
         <div
           className={
             lockedLevel
-              ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1"
-              : "flex items-center gap-2 overflow-x-auto pb-1"
+              ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1 min-w-0"
+              : "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 min-w-0 max-w-full"
           }
         >
           {filteredTopics.map((topic) => {
@@ -512,9 +567,9 @@ export function MasteryTopicHub({
       </div>
 
       {/* Main Dynamic Zero-Scroll Card Workspace */}
-      <div className="surface-card rounded-2xl p-5 sm:p-7 space-y-6">
+      <div className="surface-card rounded-2xl p-4 sm:p-7 space-y-6 min-w-0 w-full overflow-hidden">
         {/* Active Topic Header & Stage Mode Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#B7C7BC] dark:border-[#1D4D3A] pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#B7C7BC] dark:border-[#1D4D3A] pb-4 min-w-0">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A] text-[#07553B]">
@@ -537,8 +592,8 @@ export function MasteryTopicHub({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="nested-box inline-flex p-1 rounded-xl gap-1">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div className="nested-box inline-flex p-1 rounded-xl gap-1 max-w-full overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setStageTab("concept")}
@@ -603,14 +658,14 @@ export function MasteryTopicHub({
               )}
               {activeTopic.formula && (
                 <div className="pt-1">
-                  <span className="inline-block px-3 py-1 rounded-lg bg-[#07553B] text-[#CED46A] dark:bg-[#CED46A] dark:text-[#04140E] text-xs font-bold font-mono">
+                  <span className="inline-block px-3 py-1.5 rounded-lg bg-[#07553B] text-[#CED46A] dark:bg-[#CED46A] dark:text-[#04140E] text-xs font-bold font-mono break-words max-w-full">
                     {activeTopic.formula}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
               {activeTopic.examples.map((ex, i) => (
                 <div key={i} className="sub-box rounded-xl p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
