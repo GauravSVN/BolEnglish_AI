@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Bookmark,
   CheckCircle2,
   ExternalLink,
   Eye,
@@ -9,6 +10,7 @@ import {
   Headphones,
   Play,
   Search,
+  Sparkles,
   Square,
   Video,
   Volume2,
@@ -17,6 +19,7 @@ import {
   LISTENING_CATEGORIES,
   LISTENING_TRACKS,
   ListeningCategory,
+  ListeningTrack,
 } from "@/data/listening";
 import { LearningLevel } from "@/types/learning";
 import { LevelBadge } from "@/components/LevelBadge";
@@ -32,11 +35,18 @@ function extractYouTubeId(url: string): string | null {
   return match ? match[1] : null;
 }
 
+const CUSTOM_TRACKS_KEY = "bolenglish_custom_listening_tracks";
+const BOOKMARKS_KEY = "bolenglish_listening_bookmarks";
+
 export function ListeningStudio() {
   const { bilingual, recordPracticeSession } = useApp();
   const [category, setCategory] = useState<"all" | ListeningCategory>("all");
   const [levelFilter, setLevelFilter] = useState<"all" | LearningLevel>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [customTracks, setCustomTracks] = useState<ListeningTrack[]>([]);
+  const [aiTopicInput, setAiTopicInput] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
   const [activeId, setActiveId] = useState(LISTENING_TRACKS[0].id);
 
   // Audio playback state
@@ -57,9 +67,25 @@ export function ListeningStudio() {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const stepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => {
+    try {
+      const savedTracks = localStorage.getItem(CUSTOM_TRACKS_KEY);
+      if (savedTracks) setCustomTracks(JSON.parse(savedTracks));
+      const savedBm = localStorage.getItem(BOOKMARKS_KEY);
+      if (savedBm) setBookmarks(JSON.parse(savedBm));
+    } catch {
+      // ignore storage issues
+    }
+  }, []);
+
+  const allTracks = useMemo(
+    () => [...customTracks, ...LISTENING_TRACKS],
+    [customTracks]
+  );
+
   const filteredTracks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return LISTENING_TRACKS.filter((t) => {
+    return allTracks.filter((t) => {
       if (category !== "all" && t.category !== category) return false;
       if (levelFilter !== "all" && t.level !== levelFilter) return false;
       if (!q) return true;
@@ -69,12 +95,12 @@ export function ListeningStudio() {
         t.summaryEn.toLowerCase().includes(q)
       );
     });
-  }, [category, levelFilter, searchQuery]);
+  }, [allTracks, category, levelFilter, searchQuery]);
 
   const activeTrack =
     filteredTracks.find((t) => t.id === activeId) ||
     filteredTracks[0] ||
-    LISTENING_TRACKS[0];
+    allTracks[0];
 
   useEffect(() => {
     setAccent(activeTrack.accent);
@@ -104,6 +130,61 @@ export function ListeningStudio() {
     setAudioNotice("");
     setActiveId(id);
     setQuizAnswers({});
+  };
+
+  const toggleBookmark = (lineIdx: number) => {
+    setBookmarks((prev) => {
+      const next = { ...prev };
+      if (next[activeTrack.id] === lineIdx) {
+        delete next[activeTrack.id];
+      } else {
+        next[activeTrack.id] = lineIdx;
+      }
+      try {
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleGenerateAiTopic = async (topicOverride?: string) => {
+    const topic = (topicOverride ?? aiTopicInput).trim();
+    if (!topic || aiLoading) return;
+    setAiLoading(true);
+    setAudioNotice("");
+    try {
+      const res = await fetch("/api/listening-topic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic,
+          level: levelFilter === "all" ? "intermediate" : levelFilter,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.track) {
+        const newTrack = data.track as ListeningTrack;
+        setCustomTracks((prev) => {
+          const updated = [newTrack, ...prev].slice(0, 15);
+          try {
+            localStorage.setItem(CUSTOM_TRACKS_KEY, JSON.stringify(updated));
+          } catch {
+            // ignore
+          }
+          return updated;
+        });
+        setCategory("all");
+        setSearchQuery("");
+        setAiTopicInput("");
+        selectTrack(newTrack.id);
+      }
+    } catch {
+      setAudioNotice("Could not generate topic right now. Please try again.");
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const playFullTrack = (
@@ -192,6 +273,52 @@ export function ListeningStudio() {
               : "Train your ear on daily routines, speeches, real conversations, and stories with adjustable speed, accents, and online video practice."}
           </p>
         </div>
+      </div>
+
+      {/* AI Custom Topic Search & Generator (Horror, Novels, Spiritual, Anything) */}
+      <div className="surface-card-featured rounded-2xl p-4 space-y-2.5 min-w-0 w-full overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-extrabold text-[#07553B] dark:text-[#CED46A] inline-flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4" />
+            AI Custom Topic Generator (Search Horror, Novels, Spiritual, or Any Topic)
+          </p>
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+            {["Horror Story", "Classic Novel", "Bhagavad Gita Wisdom", "Space & Science"].map((ex) => (
+              <button
+                key={ex}
+                type="button"
+                disabled={aiLoading}
+                onClick={() => void handleGenerateAiTopic(ex)}
+                className="px-2.5 py-1 rounded-full nested-box text-[11px] font-bold whitespace-nowrap shrink-0 hover:border-[#07553B] dark:hover:border-[#CED46A]"
+              >
+                + {ex}
+              </button>
+            ))}
+          </div>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleGenerateAiTopic();
+          }}
+          className="flex flex-col sm:flex-row gap-2 min-w-0"
+        >
+          <input
+            type="text"
+            value={aiTopicInput}
+            onChange={(e) => setAiTopicInput(e.target.value)}
+            placeholder="Type any topic you want to listen to (e.g. Horror story, Sherlock novel, Swami Vivekananda)..."
+            className="flex-1 min-w-0 px-3.5 py-2 rounded-xl nested-box text-xs focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+          />
+          <button
+            type="submit"
+            disabled={aiLoading || !aiTopicInput.trim()}
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {aiLoading ? "Creating Long Track..." : "Generate AI Audio & Links"}
+          </button>
+        </form>
       </div>
 
       {/* Category Pills + Search + Level Filter */}
@@ -403,6 +530,22 @@ export function ListeningStudio() {
               </p>
             )}
 
+            {bookmarks[activeTrack.id] !== undefined && (
+              <div className="nested-box rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 border border-[#07553B]/30 dark:border-[#CED46A]/40">
+                <span className="text-xs font-bold text-[#07553B] dark:text-[#CED46A] inline-flex items-center gap-1.5">
+                  <Bookmark className="w-3.5 h-3.5 fill-current" />
+                  Bookmarked at Line #{bookmarks[activeTrack.id] + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => playFullTrack(bookmarks[activeTrack.id])}
+                  className="px-3 py-1 rounded-lg bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <Play className="w-3 h-3" /> Play From Bookmark
+                </button>
+              </div>
+            )}
+
             {/* Transcript / Line-by-Line Audio */}
             {hideTranscript ? (
               <div className="nested-box rounded-2xl p-6 text-center space-y-2">
@@ -438,17 +581,35 @@ export function ListeningStudio() {
                           </p>
                         )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          stopAllAudio();
-                          speakEnglish(line.en, rate, accent);
-                        }}
-                        className="p-2 rounded-lg nested-box shrink-0"
-                        title="Listen to this line"
-                      >
-                        <Volume2 className="w-3.5 h-3.5 text-[#07553B] dark:text-[#CED46A]" />
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => toggleBookmark(idx)}
+                          className={`p-2 rounded-lg border transition-colors ${
+                            bookmarks[activeTrack.id] === idx
+                              ? "bg-[#CED46A] text-[#07553B] border-[#07553B]/40"
+                              : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                          }`}
+                          title="Bookmark where I stopped"
+                        >
+                          <Bookmark
+                            className={`w-3.5 h-3.5 ${
+                              bookmarks[activeTrack.id] === idx ? "fill-current" : ""
+                            }`}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            stopAllAudio();
+                            speakEnglish(line.en, rate, accent);
+                          }}
+                          className="p-2 rounded-lg nested-box shrink-0"
+                          title="Listen to this line"
+                        >
+                          <Volume2 className="w-3.5 h-3.5 text-[#07553B] dark:text-[#CED46A]" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
@@ -473,6 +634,26 @@ export function ListeningStudio() {
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
+
+            {activeTrack.relatedLinks && activeTrack.relatedLinks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold text-[#3E564D] dark:text-[#9EB5AB]">
+                  Related YouTube &amp; Story Links:
+                </span>
+                {activeTrack.relatedLinks.map((lnk) => (
+                  <a
+                    key={lnk.url}
+                    href={lnk.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1 rounded-full nested-box text-[11px] font-bold inline-flex items-center gap-1 hover:border-[#07553B] dark:hover:border-[#CED46A]"
+                  >
+                    {lnk.label}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ))}
+              </div>
+            )}
 
             <form
               onSubmit={handleLoadVideo}

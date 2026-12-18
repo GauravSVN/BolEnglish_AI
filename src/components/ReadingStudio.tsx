@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronRight,
@@ -29,6 +30,33 @@ export function ReadingStudio() {
   const [activeId, setActiveId] = useState(todayDefault.id);
   const [pickedAnswer, setPickedAnswer] = useState<number | null>(null);
   const [isReading, setIsReading] = useState(false);
+  const [bookmarks, setBookmarks] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("bolenglish_reading_bookmarks");
+      if (saved) setBookmarks(JSON.parse(saved));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleBookmark = (paraIdx: number) => {
+    setBookmarks((prev) => {
+      const next = { ...prev };
+      if (next[activeArticle.id] === paraIdx) {
+        delete next[activeArticle.id];
+      } else {
+        next[activeArticle.id] = paraIdx;
+      }
+      try {
+        localStorage.setItem("bolenglish_reading_bookmarks", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -224,21 +252,67 @@ export function ReadingStudio() {
             </div>
           </div>
 
+          {bookmarks[activeArticle.id] !== undefined && (
+            <div className="nested-box rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 border border-[#07553B]/30 dark:border-[#CED46A]/40">
+              <span className="text-xs font-bold text-[#07553B] dark:text-[#CED46A] inline-flex items-center gap-1.5">
+                <Bookmark className="w-3.5 h-3.5 fill-current" />
+                Bookmarked at Paragraph #{bookmarks[activeArticle.id] + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  speakEnglish(
+                    activeArticle.paragraphs[bookmarks[activeArticle.id]]?.en || "",
+                    0.95
+                  )
+                }
+                className="px-3 py-1 rounded-lg bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1"
+              >
+                <Volume2 className="w-3 h-3" /> Resume Audio
+              </button>
+            </div>
+          )}
+
           <div className="space-y-4">
             {activeArticle.paragraphs.map((p, idx) => (
-              <div key={idx} className="sub-box rounded-xl p-4 space-y-2">
+              <div
+                key={idx}
+                className={`rounded-xl p-4 space-y-2 ${
+                  bookmarks[activeArticle.id] === idx
+                    ? "bg-[#CED46A]/25 dark:bg-[#CED46A]/10 border-2 border-[#07553B] dark:border-[#CED46A]"
+                    : "sub-box"
+                }`}
+              >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm sm:text-base leading-relaxed font-medium">
                     {p.en}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => speakEnglish(p.en, 0.95)}
-                    className="p-2 rounded-lg nested-box shrink-0"
-                    title="Listen to paragraph"
-                  >
-                    <Volume2 className="w-3.5 h-3.5 text-[#07553B] dark:text-[#CED46A]" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleBookmark(idx)}
+                      className={`p-2 rounded-lg border transition-colors ${
+                        bookmarks[activeArticle.id] === idx
+                          ? "bg-[#CED46A] text-[#07553B] border-[#07553B]/40"
+                          : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+                      }`}
+                      title="Bookmark where I stopped reading"
+                    >
+                      <Bookmark
+                        className={`w-3.5 h-3.5 ${
+                          bookmarks[activeArticle.id] === idx ? "fill-current" : ""
+                        }`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => speakEnglish(p.en, 0.95)}
+                      className="p-2 rounded-lg nested-box shrink-0"
+                      title="Listen to paragraph"
+                    >
+                      <Volume2 className="w-3.5 h-3.5 text-[#07553B] dark:text-[#CED46A]" />
+                    </button>
+                  </div>
                 </div>
                 {bilingual && (
                   <p className="text-xs sm:text-sm font-hindi text-[#3E564D] dark:text-[#9EB5AB]">
