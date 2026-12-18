@@ -44,10 +44,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="app-canvas text-[#0B221A] dark:text-[#F2F7F4] transition-colors duration-200 min-h-screen flex flex-col overflow-x-hidden">
+      <body className="app-canvas text-[#0B221A] dark:text-[#F2F7F4] transition-colors duration-200 min-h-screen flex flex-col overflow-x-clip">
         <AppProvider>
           <Navbar />
-          <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12">
+          <main className="flex-1 min-w-0 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 pb-24 md:pb-12">
             {children}
           </main>
           <Footer />

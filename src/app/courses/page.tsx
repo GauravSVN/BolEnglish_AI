@@ -1,16 +1,36 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { LESSONS, LEVEL_METADATA } from "@/data/curriculum";
-import { ALL_46_TOPICS } from "@/data/pdf-topics";
+import { ALL_46_TOPICS, PDF_MODULES } from "@/data/pdf-topics";
 import { LevelBadge } from "@/components/LevelBadge";
 import { useApp } from "@/context/AppContext";
-import { LearningLevel } from "@/types/learning";
+import { LearningLevel, PdfModuleId } from "@/types/learning";
 
 const LEVELS: LearningLevel[] = ["beginner", "intermediate", "advanced"];
 
 export default function CoursesHubPage() {
   const { bilingual, student } = useApp();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedLevel, setSelectedLevel] = useState<"all" | LearningLevel>("all");
+  const [selectedModule, setSelectedModule] = useState<"all" | PdfModuleId>("all");
+
+  const filteredTopics = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return ALL_46_TOPICS.filter((topic) => {
+      if (selectedLevel !== "all" && topic.level !== selectedLevel) return false;
+      if (selectedModule !== "all" && topic.module !== selectedModule) return false;
+      if (!q) return true;
+      return (
+        topic.title.toLowerCase().includes(q) ||
+        topic.hindiTitle.toLowerCase().includes(q) ||
+        topic.coreRuleEn.toLowerCase().includes(q) ||
+        String(topic.lessonNumber) === q
+      );
+    });
+  }, [searchQuery, selectedLevel, selectedModule]);
 
   return (
     <div className="space-y-8">
@@ -134,6 +154,126 @@ export default function CoursesHubPage() {
           );
         })}
       </div>
+
+      {/* Complete 46-Lesson PDF Course Catalog */}
+      <section className="space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A]/30 text-[#07553B] dark:text-[#CED46A] mb-1">
+              Complete PDF Syllabus ({ALL_46_TOPICS.length} Courses)
+            </span>
+            <h2 className="font-heading text-xl sm:text-2xl font-bold">
+              All {ALL_46_TOPICS.length} Spoken English Courses (Lesson 1 to {ALL_46_TOPICS.length})
+            </h2>
+            <p className="text-xs sm:text-sm text-[#3E564D] dark:text-[#9EB5AB]">
+              {bilingual
+                ? "PDF बुक के सभी 46 अध्याय (Lessons 1–46) यहाँ क्रम से दिए गए हैं — किसी भी कोर्स पर क्लिक करके तुरंत अभ्यास शुरू करें।"
+                : "Browse every single lesson from the Spoken English eBook in exact order (Lessons 1–46) and jump straight into interactive study."}
+            </p>
+          </div>
+
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#3E564D] dark:text-[#9EB5AB]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search lesson # or topic..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs surface-card focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+            />
+          </div>
+        </div>
+
+        {/* Level & Module Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          {(["all", ...LEVELS] as const).map((lvl) => (
+            <button
+              key={lvl}
+              onClick={() => setSelectedLevel(lvl)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-colors ${
+                selectedLevel === lvl
+                  ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
+                  : "surface-card text-[#3E564D] dark:text-[#9EB5AB]"
+              }`}
+            >
+              {lvl === "all"
+                ? `All Levels (${ALL_46_TOPICS.length})`
+                : `${lvl} (${ALL_46_TOPICS.filter((t) => t.level === lvl).length})`}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setSelectedModule("all")}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+              selectedModule === "all"
+                ? "bg-[#CED46A] text-[#04140E]"
+                : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+            }`}
+          >
+            All Modules
+          </button>
+          {PDF_MODULES.map((mod) => (
+            <button
+              key={mod.id}
+              onClick={() => setSelectedModule(mod.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                selectedModule === mod.id
+                  ? "bg-[#CED46A] text-[#04140E]"
+                  : "nested-box text-[#3E564D] dark:text-[#9EB5AB]"
+              }`}
+            >
+              {mod.title} ({mod.lessonRange})
+            </button>
+          ))}
+        </div>
+
+        {filteredTopics.length === 0 ? (
+          <div className="surface-card rounded-2xl p-6 text-center text-sm text-[#3E564D] dark:text-[#9EB5AB]">
+            No courses match your filter. Try clearing the search or selecting &quot;All Levels&quot;.
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredTopics.map((topic) => {
+              const mod = PDF_MODULES.find((m) => m.id === topic.module);
+              return (
+                <Link
+                  key={topic.id}
+                  href={`/courses/${topic.level}?tab=topics&topic=${topic.id}`}
+                  className="surface-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#07553B]/10 text-[#07553B] dark:bg-[#CED46A]/15 dark:text-[#CED46A]">
+                        Lesson {topic.lessonNumber}
+                      </span>
+                      <LevelBadge level={topic.level} />
+                    </div>
+                    <h3 className="font-heading font-bold text-base leading-snug">
+                      {topic.title}
+                    </h3>
+                    <p className="text-xs font-medium text-[#07553B] dark:text-[#CED46A]">
+                      {topic.hindiTitle}
+                    </p>
+                    <p className="text-xs text-[#3E564D] dark:text-[#9EB5AB] line-clamp-2">
+                      {bilingual ? topic.coreRuleHi : topic.coreRuleEn}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#07553B]/10 dark:border-[#CED46A]/10 text-[11px] font-bold">
+                    <span className="text-[#3E564D] dark:text-[#9EB5AB]">
+                      {mod ? mod.badge : topic.module}
+                    </span>
+                    <span className="text-[#07553B] dark:text-[#CED46A]">
+                      Open Course →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

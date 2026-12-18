@@ -3,7 +3,7 @@ import { Phone, MessageCircle, Mail, ShieldCheck } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#B7C7BC] dark:border-[#1D4D3A] bg-white/95 dark:bg-[#061A12]/95 py-6 px-4 text-xs text-[#3E564D] dark:text-[#9EB5AB] mb-14 md:mb-0">
+    <footer className="border-t border-[#B7C7BC] dark:border-[#1D4D3A] bg-white/95 dark:bg-[#061A12]/95 pt-6 pb-24 md:py-6 px-4 text-xs text-[#3E564D] dark:text-[#9EB5AB]">
       <div className="max-w-[1200px] mx-auto space-y-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-center md:text-left">

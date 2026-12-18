@@ -467,7 +467,7 @@ export function MasteryTopicHub({
           </div>
 
           <div className="relative md:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#3E564D] dark:text-[#9EB5AB]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
             <input
               type="text"
               value={searchTerm}

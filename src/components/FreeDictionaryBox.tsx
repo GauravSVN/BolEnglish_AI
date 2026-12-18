@@ -172,9 +172,9 @@ export function FreeDictionaryBox() {
   };
 
   return (
-    <div className="surface-card rounded-2xl p-5 sm:p-6 space-y-4 border border-[#07553B]/25 dark:border-[#CED46A]/35">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="space-y-0.5">
+    <div className="surface-card rounded-2xl p-4 sm:p-6 space-y-4 border border-[#07553B]/25 dark:border-[#CED46A]/35 w-full max-w-full min-w-0 overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+        <div className="space-y-0.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CED46A] text-[#07553B]">
               Free Open-Source Dictionary
@@ -183,14 +183,14 @@ export function FreeDictionaryBox() {
               English • हिंदी • Hinglish Search
             </span>
           </div>
-          <h2 className="font-heading text-lg sm:text-xl font-bold inline-flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-[#07553B] dark:text-[#CED46A]" />
-            Search Any Word in English, Hindi or Hinglish
+          <h2 className="font-heading text-lg sm:text-xl font-bold flex items-start gap-2">
+            <BookOpen className="w-5 h-5 text-[#07553B] dark:text-[#CED46A] shrink-0 mt-0.5" />
+            <span>Search Any Word in English, Hindi or Hinglish</span>
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap max-w-full min-w-0">
+          <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB] shrink-0">
             Try:
           </span>
           {SAMPLE_SEARCHES.map((s) => (
@@ -198,7 +198,7 @@ export function FreeDictionaryBox() {
               key={s}
               type="button"
               onClick={() => void runSearch(s)}
-              className="px-2.5 py-1 rounded-full nested-box text-[11px] font-bold hover:border-[#07553B]"
+              className="px-2.5 py-1 rounded-full nested-box text-[11px] font-bold hover:border-[#07553B] whitespace-nowrap shrink-0"
             >
               {s}
             </button>
@@ -206,32 +206,34 @@ export function FreeDictionaryBox() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-8 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start min-w-0 w-full">
+        <div className="lg:col-span-8 min-w-0 w-full space-y-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void runSearch();
             }}
-            className="flex flex-col sm:flex-row gap-2"
+            className="flex flex-col sm:flex-row gap-2 min-w-0"
           >
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#3E564D] dark:text-[#9EB5AB]" />
-              <input
-                type="text"
-                value={query}
-                onFocus={() => setShowSuggestions(true)}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setShowSuggestions(true);
-                }}
-                placeholder={
-                  bilingual
-                    ? "Type in Hinglish ('mehanati', 'koshish'), हिंदी ('ईमानदार'), or English ('a', 'hesitate')..."
-                    : "Search any word in English, Hindi, or Hinglish (e.g. apple, koshish, mitigate)..."
-                }
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl nested-box text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
-              />
+            <div className="flex-1 min-w-0 w-full">
+              <div className="relative w-full min-w-0">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
+                <input
+                  type="text"
+                  value={query}
+                  onFocus={() => setShowSuggestions(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  placeholder={
+                    bilingual
+                      ? "Search Hinglish ('koshish'), हिंदी ('ईमानदार'), or English..."
+                      : "Search any word in English, Hindi, or Hinglish..."
+                  }
+                  className="w-full min-w-0 pl-10 pr-4 py-2.5 rounded-xl nested-box text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+                />
+              </div>
               {showSuggestions && suggestions.length > 0 && query.trim() && (
                 <div className="mt-1.5 flex flex-wrap gap-1.5 p-2.5 rounded-xl sub-box border border-[#07553B]/25 dark:border-[#CED46A]/35">
                   <span className="text-[10px] font-bold uppercase text-[#3E564D] dark:text-[#9EB5AB] self-center mr-1">
@@ -253,7 +255,7 @@ export function FreeDictionaryBox() {
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0 self-start"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
             >
               <Sparkles className="w-4 h-4" />
               {loading ? "Searching..." : "Search Dictionary"}
@@ -264,6 +266,19 @@ export function FreeDictionaryBox() {
             <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
               {error}
             </p>
+          )}
+
+          {!result && !loading && !error && (
+            <div className="nested-box rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs text-[#3E564D] dark:text-[#9EB5AB]">
+              <p className="font-bold text-[#07553B] dark:text-[#CED46A] text-sm">
+                Instant Bilingual Word Lookup (English • हिंदी • Hinglish)
+              </p>
+              <p>
+                {bilingual
+                  ? "कोई भी English, हिंदी या Hinglish शब्द टाइप करें या दाएँ (A–Z) लिस्ट से चुनें — आपको US/UK उच्चारण, हिंदी अर्थ, Synonyms/Antonyms और बोलने का उदाहरण तुरंत मिलेगा।"
+                  : "Type any English, Hindi, or Hinglish word above—or tap any word from the A–Z list—to see US/UK pronunciation, Hindi meaning, synonyms, and spoken examples."}
+              </p>
+            </div>
           )}
 
           {result && result.correctedQuery && (
@@ -565,12 +580,12 @@ export function FreeDictionaryBox() {
         </div>
 
         {/* Right 4 Cols: Scrollable A-Z Word List Explorer */}
-        <div className="lg:col-span-4 nested-box rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="lg:col-span-4 min-w-0 w-full nested-box rounded-2xl p-4 space-y-3 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 min-w-0">
             <p className="text-xs font-extrabold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
               📚 Browse A–Z Word List
             </p>
-            <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB]">
+            <span className="text-[11px] font-semibold text-[#3E564D] dark:text-[#9EB5AB] shrink-0">
               {browseWords.length} words
             </span>
           </div>
@@ -580,10 +595,10 @@ export function FreeDictionaryBox() {
             value={browsePrefix}
             onChange={(e) => setBrowsePrefix(e.target.value)}
             placeholder="Type letter A-Z (e.g. a, ab, c)..."
-            className="w-full px-3 py-2 rounded-xl sub-box text-xs focus:outline-none focus:ring-2 focus:ring-[#07553B]"
+            className="w-full min-w-0 px-3 py-2 rounded-xl sub-box text-xs focus:outline-none focus:ring-2 focus:ring-[#07553B]"
           />
 
-          <div className="flex items-center gap-1 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 max-w-full min-w-0">
             {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((letter) => (
               <button
                 key={letter}

@@ -75,9 +75,9 @@ export function VocabDictionaryStudio({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Compact Zero-Scroll Mode Tabs */}
-      <div className="surface-card rounded-2xl p-2 flex flex-wrap gap-1">
+    <div className="space-y-4 min-w-0 w-full max-w-full">
+      {/* Compact Horizontal-Scrollable Mode Tabs on Mobile */}
+      <div className="surface-card rounded-2xl p-1.5 flex overflow-x-auto no-scrollbar sm:flex-wrap gap-1 max-w-full min-w-0">
         {(
           [
             ["mistakes", "Mistake Fixer"],
@@ -91,7 +91,7 @@ export function VocabDictionaryStudio({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+            className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
               tab === id
                 ? "bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E]"
                 : "text-[#3E564D] dark:text-[#9EB5AB]"
@@ -105,7 +105,7 @@ export function VocabDictionaryStudio({
       {tab === "mistakes" && <MistakeFixerList items={mistakeItems} />}
 
       {tab === "dictionary" && (
-        <div className="surface-card rounded-2xl p-5 space-y-4">
+        <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-4 min-w-0 w-full overflow-hidden">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h2 className="font-heading font-bold text-lg inline-flex items-center gap-1.5">
               <BookMarked className="w-4 h-4 text-[#07553B] dark:text-[#CED46A]" />
@@ -116,9 +116,9 @@ export function VocabDictionaryStudio({
             </span>
           </div>
 
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#3E564D]" />
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
               <input
                 type="text"
                 value={dictQuery}
@@ -127,14 +127,14 @@ export function VocabDictionaryStudio({
                   setAiWord(null);
                 }}
                 placeholder="Search any English word (e.g., lay, rise, mitigate)..."
-                className="w-full pl-8 pr-3 py-2 rounded-xl nested-box text-xs focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 rounded-xl nested-box text-xs focus:outline-none"
               />
             </div>
             <button
               type="button"
               disabled={aiLoading || !dictQuery.trim()}
               onClick={handleAiLookup}
-              className="px-3 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50 shrink-0"
+              className="w-full sm:w-auto px-3 py-2 rounded-xl bg-[#07553B] dark:bg-[#CED46A] text-white dark:text-[#04140E] text-xs font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50 shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" />
               {aiLoading ? "..." : "AI Lookup"}

@@ -26,13 +26,13 @@ export function MistakeFixerList({ items }: { items: MistakeFixItem[] }) {
           Common Mistake Fixer ({visible.length})
         </h3>
         <div className="relative w-full sm:w-48">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#3E564D] dark:text-[#9EB5AB]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search mistake..."
-            className="nested-box w-full pl-8 pr-3 py-1.5 rounded-xl text-xs focus:outline-none dark:[color-scheme:dark]"
+            className="nested-box w-full pl-9 pr-3 py-1.5 rounded-xl text-xs focus:outline-none dark:[color-scheme:dark]"
           />
         </div>
       </div>

@@ -28,9 +28,10 @@ function builtInFallbackCoach(
   if (lower.includes("myself ")) {
     return {
       reply:
-        "Nice confidence! Tell me a little more about what you currently study or work on.",
+        "बहुत बढ़िया आत्मविश्वास! 'Myself' की जगह 'I am' या 'My name is' बोलें। अब थोड़ा और बताइए कि आप अभी क्या पढ़ाई या काम करते हैं?",
       avoid: message,
-      mistakeSpot: "Opening with 'Myself' as subject instead of 'I am / My name is'.",
+      mistakeSpot:
+        "वाक्य की शुरुआत 'Myself' से की गई है, जबकि सब्जेक्ट के लिए 'I am' या 'My name is' सही होता है।",
       betterPhrasing: message.replace(/myself\s+/i, "I am "),
       hindiTip:
         "'Myself' से अपना नाम बताना गलत है — हमेशा 'I am' या 'My name is' से शुरू करें।",
@@ -42,9 +43,10 @@ function builtInFallbackCoach(
   if (lower.includes("am having") || lower.includes("having experience")) {
     return {
       reply:
-        "Good clarity! What was the most interesting part of your experience so far?",
+        "आपका वाक्य अच्छा है! बस 'am having' की जगह सीधा 'have' बोलें। अब बताइए कि आपके अनुभव का सबसे दिलचस्प हिस्सा क्या रहा?",
       avoid: "I am having ... experience",
-      mistakeSpot: "Used continuous 'am having' for experience/possession instead of simple 'have'.",
+      mistakeSpot:
+        "अनुभव या किसी चीज़ के पास होने के लिए 'am having' (continuous) नहीं, बल्कि साधारण 'have' इस्तेमाल होता है।",
       betterPhrasing: message.replace(/am having/i, "have").replace(/\bexperience\b/i, "of experience"),
       hindiTip:
         "Experience या पास होने की बात बताते समय 'am having' नहीं, सीधा 'have' बोलें।",
@@ -60,9 +62,10 @@ function builtInFallbackCoach(
       .replace(/discuss about/gi, "discuss");
     return {
       reply:
-        "Got it! That sounds very polite. How quickly can you share an update?",
+        "बहुत अच्छा और विनम्र तरीका है! बस ध्यान रखें कि 'return' या 'revert' के साथ 'back' और 'discuss' के साथ 'about' नहीं लगता। आप कब तक अपडेट साझा कर सकते हैं?",
       avoid: message,
-      mistakeSpot: "Added extra word ('back' / 'about') after a verb that already includes that meaning.",
+      mistakeSpot:
+        "क्रिया के बाद अनावश्यक शब्द ('back' या 'about') जुड़ा है, जबकि क्रिया में वह अर्थ पहले से शामिल है।",
       betterPhrasing: fixed,
       hindiTip: "'Return/Revert' के साथ 'back' और 'Discuss' के साथ 'about' नहीं लगता।",
       fluencyScore: 81,
@@ -73,9 +76,10 @@ function builtInFallbackCoach(
   if (lower.includes("didn't knew") || lower.includes("did not knew")) {
     return {
       reply:
-        "Thank you for explaining that honestly! What did you do next to fix the situation?",
+        "ईमानदारी से बताने के लिए धन्यवाद! ध्यान रखें कि 'didn't' के बाद हमेशा Verb की 1st form ('know') आती है। इसके बाद आपने स्थिति को कैसे संभाला?",
       avoid: "didn't knew",
-      mistakeSpot: "Used Past V2 ('knew') after 'didn't' instead of Base Verb V1 ('know').",
+      mistakeSpot:
+        "'didn't' के बाद Past फॉर्म V2 ('knew') लगा है, जबकि हमेशा Base Verb V1 ('know') का प्रयोग होता है।",
       betterPhrasing: message.replace(/didn't knew/i, "didn't know").replace(/did not knew/i, "did not know"),
       hindiTip: "'Did' या 'Didn't' के बाद हमेशा Verb की 1st Form ('know') लगती है।",
       fluencyScore: 78,
@@ -85,17 +89,18 @@ function builtInFallbackCoach(
 
   const followUps: Record<LearningLevel, string> = {
     beginner:
-      "Well done! Your sentence is easy to understand. Can you add one more detail about your daily routine?",
+      "शाबाश! आपका वाक्य बिल्कुल साफ़ और समझने में आसान है। क्या आप अपनी दिनचर्या (daily routine) के बारे में एक और वाक्य बोल सकते हैं?",
     intermediate:
-      "Great flow! To sound even smoother, try connecting your next point with 'Actually' or 'As a result'. What happened next?",
+      "बहुत बढ़िया प्रवाह! और ज़्यादा स्वाभाविक लगने के लिए अगले वाक्य को 'Actually' या 'As a result' से जोड़कर बोलें। आगे क्या हुआ?",
     advanced:
-      "Strong framing! Try sharpening the impact with a specific outcome. How would you summarize that for a client?",
+      "मज़बूत और स्पष्ट अभिव्यक्ति! इसे और असरदार बनाने के लिए कोई ठोस परिणाम जोड़ें। आप इसे क्लाइंट को संक्षेप में कैसे समझाएंगे?",
   };
 
   return {
-    reply: `${followUps[level]} (${scenario} practice)`,
-    avoid: "None — natural phrasing!",
-    mistakeSpot: "No major grammar or pronunciation error detected. Keep adding connectors for longer fluency!",
+    reply: `${followUps[level]} (${scenario})`,
+    avoid: "कोई बड़ी गलती नहीं — स्वाभाविक वाक्य!",
+    mistakeSpot:
+      "कोई बड़ी ग्रामर या उच्चारण की गलती नहीं मिली। लंबा बोलने के लिए 'Because' या 'For example' जैसे शब्द जोड़ते रहें!",
     betterPhrasing: message.charAt(0).toUpperCase() + message.slice(1),
     hindiTip:
       "आपका वाक्य सही है! अब इसे एक कदम आगे बढ़ाने के लिए 'Because' या 'For example' जोड़कर बोलें।",
@@ -118,19 +123,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const systemPrompt = `You are BolEnglish AI, a patient, accurate Spoken English & Pronunciation Coach for learners.
+    const systemPrompt = `You are BolEnglish AI, a patient, accurate Spoken English & Pronunciation Coach for Hindi-speaking learners.
 Student level: ${level}. Scenario: ${scenario}.
 Analyze what the student just spoke/typed carefully for:
 1. Grammar, tense, article, preposition, or Indian-English phrasing mistakes.
 2. Pronunciation/speech-to-text clues (if a word sounds mispronounced or swapped like seat/sheet, very/worry, etc.).
-Point out the EXACT wrong word/phrase in "avoid" (or "None — natural phrasing!" if completely accurate), explain clearly WHERE & WHY the mistake happened in "mistakeSpot", give the complete corrected natural English sentence in "betterPhrasing", give a short conversational follow-up in "reply", and a clear Hinglish/Hindi tip in "hindiTip" explaining "aise nahi, aise bolein".
+IMPORTANT: Explain EVERYTHING to the student in simple, natural Hindi (Devanagari script) instead of English — only keep the corrected English sentence in "betterPhrasing" and the exact wrong English phrase in "avoid".
 Respond ONLY with valid JSON:
 {
-  "reply": "Short 1-2 sentence conversational response & follow-up question",
-  "avoid": "Exact wrong phrase/word spoken by user (or 'None — natural phrasing!' if clean)",
-  "mistakeSpot": "1 crisp sentence explaining exactly where the mistake occurred and how to fix pronunciation/grammar",
+  "reply": "1-2 sentences in simple Hindi encouraging the student, explaining what to improve, and asking a friendly follow-up question in Hindi",
+  "avoid": "Exact wrong English phrase/word spoken by user (or 'कोई गलती नहीं — स्वाभाविक वाक्य!' if clean)",
+  "mistakeSpot": "1 crisp sentence in Hindi explaining exactly where the mistake occurred and why",
   "betterPhrasing": "Complete, natural corrected English sentence the student should say",
-  "hindiTip": "1 concise friendly Hinglish/Hindi tip explaining why & how to say it right",
+  "hindiTip": "1 concise friendly Hindi tip explaining 'ऐसे नहीं, ऐसे बोलें'",
   "fluencyScore": 85
 }`;
 

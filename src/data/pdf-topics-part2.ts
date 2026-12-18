@@ -2,715 +2,738 @@ import { PdfTopicEntry } from "@/types/learning";
 
 export const PDF_TOPICS_PART2: PdfTopicEntry[] = [
   {
-    id: "topic-24",
-    lessonNumber: 24,
-    module: "voice-structures",
-    level: "intermediate",
-    title: "Active & Passive Voice (Tenses, Modals & Let)",
-    hindiTitle: "Active से Passive Voice (सभी Tenses, Modals और Let)",
-    coreRuleEn:
-      "Use Passive Voice when the action or receiver matters more than the doer: Object becomes Subject + Helping Verb ('be' / 'being' / 'been') + ALWAYS V3 (+ by Doer if needed). Works across Tenses, Modals ('can be done'), and Let ('Let it be done').",
-    coreRuleHi:
-      "जब काम करने वाले (Subject) से ज़्यादा 'काम का होना' (Object) मुख्य हो: Passive Voice में हमेशा क्रिया की 3rd Form (V3) लगती है — चाहे Tense हो, Modal ('should be checked') हो या 'Let' ('Let the door be opened')।",
-    formula: "Passive = Receiver + [am/is/are/was/were/be/being/been] + V3 (+ by Agent)",
-    widgetType: "voice",
-    examples: [
+    "id": "topic-24",
+    "lessonNumber": 24,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Let",
+    "hindiTitle": "'Let' का प्रयोग (सभी Tenses में 'करने देना' और Let's)",
+    "coreRuleEn": "'Let' expresses permission ('Allow someone to do something'): Let + Object Pronoun (me/him/her/them) + V1. Inflect 'let' normally across tenses (lets / is letting / let / will let). 'Let's' = 'Let us' (suggestion).",
+    "coreRuleHi": "'मुझे बोलने दो' = 'Let me speak'. ध्यान दें कि Let के बाद हमेशा Objective Pronoun (me, him, us, them) और V1 आता है। सभी Tenses में Let-Let-Let का रूप चलता है।",
+    "formula": "Let + [me / him / her / us / them] + V1   (e.g., He doesn't let me speak)",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "English is spoken in meetings across every major office.",
-        hi: "हर बड़े ऑफिस की मीटिंग में अंग्रेज़ी बोली जाती है।",
+        "en": "Please let me finish my explanation before interrupting.",
+        "hi": "बीच में टोकने से पहले कृपया मुझे अपनी बात पूरी करने दें।"
       },
       {
-        en: "Your certificate has been generated and saved automatically.",
-        hi: "आपका सर्टिफिकेट बन चुका है और अपने आप सेव हो गया है।",
-      },
-      {
-        en: "This urgent report must be submitted before 5 PM.",
-        hi: "यह ज़रूरी रिपोर्ट शाम 5 बजे से पहले जमा की जानी चाहिए।",
-      },
+        "en": "Her manager won't let anyone leave early before Friday's audit.",
+        "hi": "शुक्रवार के ऑडिट से पहले उनका मैनेजर किसी को जल्दी नहीं जाने देगा।"
+      }
     ],
-    quickCheck: {
-      question: "Convert to Passive Voice: 'Someone stole my bag.'",
-      options: [
+    "quickCheck": {
+      "question": "Spot the grammatically accurate sentence:",
+      "options": [
+        "Let I explain this topic.",
+        "Let me to explain this topic.",
+        "Let me explain this topic."
+      ],
+      "correctIndex": 2,
+      "explanation": "'Let' always takes the object pronoun ('me') and bare infinitive V1 ('explain' without 'to')."
+    }
+  },
+  {
+    "id": "topic-25",
+    "lessonNumber": 25,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Causative Verbs (Get & Make)",
+    "hindiTitle": "प्रेरणार्थक क्रियाएँ (Causative Verbs: Get & Make)",
+    "coreRuleEn": "When you cause someone else to do the work: use MAKE when you specify/compel the person doing it ('He made me laugh' -> Make + Living + V1), and GET when the focus is on the thing done ('I got my phone repaired' -> Get + Non-Living + V3).",
+    "coreRuleHi": "जब काम खुद न करके किसी और से करवाएं: यदि 'किससे करवाया' (व्यक्ति) मुख्य हो तो Make + Person + V1 ('उसने मुझसे पत्र लिखवाया = He made me write'), और यदि 'क्या करवाया' (चीज़) मुख्य हो तो Get + Thing + V3 ('मैंने कार रिपेयर करवाई = I got my car repaired')।",
+    "formula": "Make + Someone + V1   |   Get + Something + V3 (Past Participle)",
+    "widgetType": "voice",
+    "examples": [
+      {
+        "en": "I will get my resume reviewed by a mentor tonight.",
+        "hi": "मैं आज रात एक मेंटर से अपना रिज़्यूमे रिव्यू करवाऊँगा।"
+      },
+      {
+        "en": "The coach made all of us practice introducing ourselves twice.",
+        "hi": "कोच ने हम सभी से दो बार अपना परिचय देने का अभ्यास करवाया।"
+      }
+    ],
+    "quickCheck": {
+      "question": "Choose the right causative sentence for 'मैंने अपने बाल कटवाए':",
+      "options": [
+        "I cut my hair myself.",
+        "I got my hair cut.",
+        "I made my hair cutting."
+      ],
+      "correctIndex": 1,
+      "explanation": "Getting a service done on an object ('my hair') uses 'Get + Object + V3 (cut)'."
+    }
+  },
+  {
+    "id": "topic-26",
+    "lessonNumber": 26,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Active & Passive Voice",
+    "hindiTitle": "Active & Passive Voice (Tenses, Modals और Let का Passive)",
+    "coreRuleEn": "Use Passive Voice when the action or receiver matters more than the doer: Object becomes Subject + Helping Verb ('be' / 'being' / 'been') + ALWAYS V3 (+ by Doer if needed). Works across Tenses, Modals ('can be done'), and Let ('Let it be done').",
+    "coreRuleHi": "जब काम करने वाले (Subject) से ज़्यादा 'काम का होना' (Object) मुख्य हो: Passive Voice में हमेशा क्रिया की 3rd Form (V3) लगती है — चाहे Tense हो, Modal ('should be checked') हो या 'Let' ('Let the door be opened')।",
+    "formula": "Passive = Receiver + [am/is/are/was/were/be/being/been] + V3 (+ by Agent)",
+    "widgetType": "voice",
+    "examples": [
+      {
+        "en": "English is spoken in meetings across every major office.",
+        "hi": "हर बड़े ऑफिस की मीटिंग में अंग्रेज़ी बोली जाती है।"
+      },
+      {
+        "en": "Your certificate has been generated and saved automatically.",
+        "hi": "आपका सर्टिफिकेट बन चुका है और अपने आप सेव हो गया है।"
+      },
+      {
+        "en": "This urgent report must be submitted before 5 PM.",
+        "hi": "यह ज़रूरी रिपोर्ट शाम 5 बजे से पहले जमा की जानी चाहिए।"
+      }
+    ],
+    "quickCheck": {
+      "question": "Convert to Passive Voice: 'Someone stole my bag.'",
+      "options": [
         "My bag was steal.",
         "My bag was stolen.",
-        "My bag is stole.",
+        "My bag is stole."
       ],
-      correctIndex: 1,
-      explanation: "Simple Past Passive uses 'was/were + V3 (stolen)'.",
-    },
+      "correctIndex": 1,
+      "explanation": "Simple Past Passive uses 'was/were + V3 (stolen)'."
+    }
   },
   {
-    id: "topic-25",
-    lessonNumber: 25,
-    module: "voice-structures",
-    level: "intermediate",
-    title: "Special Spoken Structures (Fond of, Keep on, Having+V3, Made of/in)",
-    hindiTitle: "विशेष वाक्य संरचनाएँ (Fond of, Meant for, Keep on, Having+V3, The very)",
-    coreRuleEn:
-      "Speak like a native using high-frequency structures: 'Fond of + V-ing' (hobby), 'Keep on + V-ing' (continuity), 'Having + V3' (after finishing), 'Made in / Made of / Made by', 'The very' (same exact one), and 'Or so' (roughly).",
-    coreRuleHi:
-      "रोज़मर्रा की स्मार्ट संरचनाएँ: Fond of (शौकीन), Keep on (करते रहना), Having + V3 (करने के बाद), Made in/of/by, Get fever/cold (जुकाम होना), The very (वही खास), और Or so (लगभग)।",
-    formula: "Fond of + V-ing | Keep on + V-ing | Having + V3, Sub... | The very + Noun",
-    widgetType: "none",
-    examples: [
+    "id": "topic-27",
+    "lessonNumber": 27,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Special Cases",
+    "hindiTitle": "विशेष वाक्य (Special Cases: Fond of, Keep on, Having+V3, Made of/in)",
+    "coreRuleEn": "Speak like a native using high-frequency structures: 'Fond of + V-ing' (hobby), 'Keep on + V-ing' (continuity), 'Having + V3' (after finishing), 'Made in / Made of / Made by', 'The very' (same exact one), and 'Or so' (roughly).",
+    "coreRuleHi": "रोज़मर्रा की स्मार्ट संरचनाएँ: Fond of (शौकीन), Keep on (करते रहना), Having + V3 (करने के बाद), Made in/of/by, Get fever/cold (जुकाम होना), The very (वही खास), और Or so (लगभग)।",
+    "formula": "Fond of + V-ing | Keep on + V-ing | Having + V3, Sub... | The very + Noun",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Having completed the course, she confidently cleared her HR interview.",
-        hi: "कोर्स पूरा करने के बाद, उसने आत्मविश्वास से अपना एचआर इंटरव्यू पास किया।",
+        "en": "Having completed the course, she confidently cleared her HR interview.",
+        "hi": "कोर्स पूरा करने के बाद, उसने आत्मविश्वास से अपना एचआर इंटरव्यू पास किया।"
       },
       {
-        en: "She is fond of reading mysteries, and this is the very book she wanted.",
-        hi: "वह रहस्यमय किताबें पढ़ने की शौकीन है, और यही वह खास किताब है जो उसे चाहिए थी।",
-      },
+        "en": "She is fond of reading mysteries, and this is the very book she wanted.",
+        "hi": "वह रहस्यमय किताबें पढ़ने की शौकीन है, और यही वह खास किताब है जो उसे चाहिए थी।"
+      }
     ],
-    quickCheck: {
-      question: "Which phrase naturally means 'मैं बात करने के बाद सो गया'?",
-      options: [
+    "quickCheck": {
+      "question": "Which phrase naturally means 'मैं बात करने के बाद सो गया'?",
+      "options": [
         "After talk, I slept.",
         "Having talked, I went to sleep.",
-        "Talked having, I slept.",
+        "Talked having, I slept."
       ],
-      correctIndex: 1,
-      explanation: "'Having + V3' neatly compresses 'After doing X, Subject did Y'.",
-    },
+      "correctIndex": 1,
+      "explanation": "'Having + V3' neatly compresses 'After doing X, Subject did Y'."
+    }
   },
   {
-    id: "topic-26",
-    lessonNumber: 26,
-    module: "voice-structures",
-    level: "intermediate",
-    title: "Natural Fillers & Question Tags Builder",
-    hindiTitle: "बोलचाल के Fillers (Actually, To be honest) और Question Tags ('है न?')",
-    coreRuleEn:
-      "Avoid awkward 'umm' pauses using classy discourse markers ('To be honest', 'Well', 'On top of that'). Master Question Tags: Positive statement gets a Negative tag ('She speaks well, doesn't she?'); Negative gets Positive ('You didn't go, did you?').",
-    coreRuleHi:
-      "बात करते समय सोचने के लिए स्मार्ट Fillers ('Actually', 'You see', 'To be honest') इस्तेमाल करें। Question Tags का नियम: वाक्य पॉजिटिव तो Tag नेगेटिव ('isn't it?'), और वाक्य नेगेटिव तो Tag पॉजिटिव ('is it?')। I am का टैग 'aren't I?' होता है।",
-    formula: "Positive Clause + , isn't/doesn't/didn't + pronoun?  |  I am right, aren't I?",
-    widgetType: "none",
-    examples: [
+    "id": "topic-28",
+    "lessonNumber": 28,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Fillers",
+    "hindiTitle": "बोलचाल के Fillers (Actually, To be honest, You know, By the way)",
+    "coreRuleEn": "Replace awkward 'umm / uhh' pauses with natural English fillers: 'To be honest', 'Actually', 'As far as I know', 'Well, let me think', 'By the way', and 'In fact'.",
+    "coreRuleHi": "बोलते समय 'उम्म...' कहने की जगह स्वाभाविक Fillers बोलें: Actually, To be honest, Well, By the way, Let me think और As a matter of fact।",
+    "formula": "[Filler], + [Main Thought]  (e.g., To be honest, I need two more days.)",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "To be honest, consistent speaking beats passive reading, doesn't it?",
-        hi: "सच कहूँ तो, लगातार बोलना सिर्फ पढ़ने से बेहतर है, है न?",
+        "en": "To be honest, I was nervous during my first interview.",
+        "hi": "सच कहूँ तो, अपने पहले इंटरव्यू के दौरान मैं नर्वस था।"
       },
       {
-        en: "I am improving steadily every week, aren't I?",
-        hi: "मैं हर हफ्ते लगातार सुधार कर रहा हूँ, हूँ न?",
+        "en": "Well, let me think about the best way to explain this.",
+        "hi": "अच्छा, मुझे इसे समझाने के सबसे अच्छे तरीके के बारे में सोचने दीजिए।"
       },
+      {
+        "en": "By the way, did you check the updated class schedule?",
+        "hi": "वैसे, क्या आपने बदला हुआ क्लास शेड्यूल देखा?"
+      }
     ],
-    quickCheck: {
-      question: "Add the accurate Question Tag: 'Rahul didn't miss the bus, ____?'",
-      options: ["didn't he?", "did he?", "was he?"],
-      correctIndex: 1,
-      explanation: "Because 'didn't miss' is negative, the tag flips to positive: 'did he?'.",
-    },
+    "quickCheck": {
+      "question": "Which filler gives you 2 seconds to think politely without sounding stuck?",
+      "options": [
+        "Umm... uhh...",
+        "Well, let me think...",
+        "Nothing."
+      ],
+      "correctIndex": 1,
+      "explanation": "'Well, let me think...' or 'That's a good question...' buys thinking time naturally."
+    }
   },
   {
-    id: "topic-27",
-    lessonNumber: 27,
-    module: "vocab-drills",
-    level: "intermediate",
-    title: "50+ High-Frequency Phrasal Verbs",
-    hindiTitle: "50+ रोज़मर्रा के Phrasal Verbs (Give up, Look forward to, Put off...)",
-    coreRuleEn:
-      "A verb + preposition often creates a totally new idiomatic meaning: 'Put off' = postpone, 'Put up with' = tolerate, 'Run out of' = finish supply, 'Look after' = take care of, 'Carry on' = continue.",
-    coreRuleHi:
-      "क्रिया के साथ Preposition जुड़कर नया अर्थ बनता है: Give up (हार मानना), Put off (टालना), Look forward to (बेसब्री से इंतज़ार), Call off (रद्द करना), Get along (मिलजुल कर रहना)।",
-    formula: "Verb + Preposition/Adverb = Phrasal Verb (e.g., Turn down = reject politely)",
-    widgetType: "verbs",
-    examples: [
+    "id": "topic-29",
+    "lessonNumber": 29,
+    "module": "voice-structures",
+    "level": "intermediate",
+    "title": "Question Tags",
+    "hindiTitle": "Question Tags ('है न?', 'था न?' — isn't it?, don't you?, aren't I?)",
+    "coreRuleEn": "Turn any statement into a confirmation question: Positive statement takes a Negative tag ('You speak English, don't you?'), and Negative statement takes a Positive tag ('He isn't late, is he?'). Note: 'I am' takes 'aren't I?'.",
+    "coreRuleHi": "वाक्य के अंत में पुष्टि करने के लिए Question Tag लगाएँ: सकारात्मक वाक्य के साथ नकारात्मक टैग ('don't you?') और नकारात्मक वाक्य के साथ सकारात्मक टैग ('is he?')। 'I am' का टैग 'aren't I?' होता है।",
+    "formula": "Positive Statement + Negative Tag?  |  Negative Statement + Positive Tag?",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Never give up! Keep practicing until you get the hang of speaking.",
-        hi: "कभी हार न मानें! तब तक अभ्यास जारी रखें जब तक बोलने की आदत न हो जाए।",
+        "en": "You practice speaking every morning, don't you?",
+        "hi": "आप रोज़ सुबह बोलने का अभ्यास करते हैं, है न?"
       },
       {
-        en: "They had to call off the outdoor event because of heavy rain.",
-        hi: "तेज़ बारिश के कारण उन्हें बाहरी कार्यक्रम रद्द करना पड़ा।",
+        "en": "She wasn't present in yesterday's class, was she?",
+        "hi": "वह कल की क्लास में मौजूद नहीं थी, थी क्या?"
       },
+      {
+        "en": "I am improving day by day, aren't I?",
+        "hi": "मैं दिन-ब-दिन बेहतर हो रहा हूँ, है न?",
+        "note": "Exception: 'I am' -> 'aren't I?'"
+      }
     ],
-    quickCheck: {
-      question: "What does 'put off a meeting' mean?",
-      options: [
+    "quickCheck": {
+      "question": "Complete the question tag: 'I am on time today, ____?'",
+      "options": [
+        "amn't I?",
+        "aren't I?",
+        "isn't I?"
+      ],
+      "correctIndex": 1,
+      "explanation": "In standard English, the negative question tag for 'I am' is always 'aren't I?'."
+    }
+  },
+  {
+    "id": "topic-30",
+    "lessonNumber": 30,
+    "module": "vocab-drills",
+    "level": "intermediate",
+    "title": "Phrasal Verbs",
+    "hindiTitle": "Phrasal Verbs (Give up, Look forward to, Put off, Carry on...)",
+    "coreRuleEn": "A verb + preposition often creates a totally new idiomatic meaning: 'Put off' = postpone, 'Put up with' = tolerate, 'Run out of' = finish supply, 'Look after' = take care of, 'Carry on' = continue.",
+    "coreRuleHi": "क्रिया के साथ Preposition जुड़कर नया अर्थ बनता है: Give up (हार मानना), Put off (टालना), Look forward to (बेसब्री से इंतज़ार), Call off (रद्द करना), Get along (मिलजुल कर रहना)।",
+    "formula": "Verb + Preposition/Adverb = Phrasal Verb (e.g., Turn down = reject politely)",
+    "widgetType": "verbs",
+    "examples": [
+      {
+        "en": "Never give up! Keep practicing until you get the hang of speaking.",
+        "hi": "कभी हार न मानें! तब तक अभ्यास जारी रखें जब तक बोलने की आदत न हो जाए।"
+      },
+      {
+        "en": "They had to call off the outdoor event because of heavy rain.",
+        "hi": "तेज़ बारिश के कारण उन्हें बाहरी कार्यक्रम रद्द करना पड़ा।"
+      }
+    ],
+    "quickCheck": {
+      "question": "What does 'put off a meeting' mean?",
+      "options": [
         "Start a meeting early",
         "Postpone a meeting to a later time",
-        "Attend a meeting online",
+        "Attend a meeting online"
       ],
-      correctIndex: 1,
-      explanation: "'Put off' means postpone or reschedule; 'Call off' means cancel.",
-    },
+      "correctIndex": 1,
+      "explanation": "'Put off' means postpone or reschedule; 'Call off' means cancel."
+    }
   },
   {
-    id: "topic-28",
-    lessonNumber: 28,
-    module: "vocab-drills",
-    level: "advanced",
-    title: "14 Essential Prepositional Phrases",
-    hindiTitle: "14 प्रमुख Prepositional Phrases (In front of, Because of, By means of)",
-    coreRuleEn:
-      "Upgrade choppy sentences using fixed prepositional chunks: In spite of, Instead of, On behalf of, For the sake of, By means of, Owing to, With a view to (+ V-ing), In accordance with.",
-    coreRuleHi:
-      "वाक्य को प्रभावशाली बनाने वाले समूह: In spite of (के बावजूद), Instead of (के बजाय), On behalf of (की ओर से), Because of (के कारण), In front of (के सामने)।",
-    formula: "On behalf of my team...  |  In spite of heavy traffic...  |  Instead of + V-ing",
-    widgetType: "none",
-    examples: [
+    "id": "topic-31",
+    "lessonNumber": 31,
+    "module": "vocab-drills",
+    "level": "intermediate",
+    "title": "Prepositional Phrases",
+    "hindiTitle": "Prepositional Phrases (In front of, Because of, By means of, In spite of)",
+    "coreRuleEn": "Upgrade choppy sentences using fixed prepositional chunks: In spite of, Instead of, On behalf of, For the sake of, By means of, Owing to, With a view to (+ V-ing), In accordance with.",
+    "coreRuleHi": "वाक्य को प्रभावशाली बनाने वाले समूह: In spite of (के बावजूद), Instead of (के बजाय), On behalf of (की ओर से), Because of (के कारण), In front of (के सामने)।",
+    "formula": "On behalf of my team...  |  In spite of heavy traffic...  |  Instead of + V-ing",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "On behalf of the entire team, I warmly welcome you today.",
-        hi: "पूरी टीम की ओर से, आज मैं आपका हार्दिक स्वागत करता हूँ।",
+        "en": "On behalf of the entire team, I warmly welcome you today.",
+        "hi": "पूरी टीम की ओर से, आज मैं आपका हार्दिक स्वागत करता हूँ।"
       },
       {
-        en: "In spite of feeling nervous initially, she spoke clearly for two minutes.",
-        hi: "शुरुआत में घबराहट महसूस होने के बावजूद, वह दो मिनट तक स्पष्ट बोली।",
-      },
+        "en": "In spite of feeling nervous initially, she spoke clearly for two minutes.",
+        "hi": "शुरुआत में घबराहट महसूस होने के बावजूद, वह दो मिनट तक स्पष्ट बोली।"
+      }
     ],
-    quickCheck: {
-      question: "Complete naturally: 'He walked slowly ____ his knee injury.'",
-      options: ["instead of", "because of", "on behalf of"],
-      correctIndex: 1,
-      explanation: "'Because of + noun' clearly states the reason.",
-    },
+    "quickCheck": {
+      "question": "Complete naturally: 'He walked slowly ____ his knee injury.'",
+      "options": [
+        "instead of",
+        "because of",
+        "on behalf of"
+      ],
+      "correctIndex": 1,
+      "explanation": "'Because of + noun' clearly states the reason."
+    }
   },
   {
-    id: "topic-29",
-    lessonNumber: 29,
-    module: "vocab-drills",
-    level: "intermediate",
-    title: "100 Confusing Similar Words (Accept/Except, Affect/Effect)",
-    hindiTitle: "100 कन्फ्यूज़ करने वाले समान शब्द (Accept/Except, Lose/Loose, Advice/Advise)",
-    coreRuleEn:
-      "Eliminate spelling and speaking mix-ups: Accept (receive) vs Except (excluding); Advice (noun) vs Advise (verb); Lose (verb) vs Loose (adj); Principal (head/main) vs Principle (rule); Quiet (silent) vs Quite (very).",
-    coreRuleHi:
-      "एक जैसे दिखने या सुनने वाले शब्दों का सही अंतर: Advice (सलाह - Noun) vs Advise (सलाह देना - Verb), Lose (खोना) vs Loose (ढीला), Accept (स्वीकार) vs Except (सिवाय)।",
-    formula: "Advice (c = Noun) | Advise (s = Verb)  ||  Affect (Verb) | Effect (Noun)",
-    widgetType: "none",
-    examples: [
+    "id": "topic-32",
+    "lessonNumber": 32,
+    "module": "vocab-drills",
+    "level": "intermediate",
+    "title": "Confusing Similar Words",
+    "hindiTitle": "समान लगने वाले शब्द (Confusing Words: Exercise I & II — Accept/Except, Affect/Effect)",
+    "coreRuleEn": "Eliminate spelling and speaking mix-ups: Accept (receive) vs Except (excluding); Advice (noun) vs Advise (verb); Lose (verb) vs Loose (adj); Principal (head/main) vs Principle (rule); Quiet (silent) vs Quite (very).",
+    "coreRuleHi": "एक जैसे दिखने या सुनने वाले शब्दों का सही अंतर: Advice (सलाह - Noun) vs Advise (सलाह देना - Verb), Lose (खोना) vs Loose (ढीला), Accept (स्वीकार) vs Except (सिवाय)।",
+    "formula": "Advice (c = Noun) | Advise (s = Verb)  ||  Affect (Verb) | Effect (Noun)",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Everyone accepted the invitation except Rohan, who was travelling.",
-        hi: "रोहन को छोड़कर बाकी सभी ने निमंत्रण स्वीकार कर लिया, जो यात्रा कर रहा था।",
+        "en": "Everyone accepted the invitation except Rohan, who was travelling.",
+        "hi": "रोहन को छोड़कर बाकी सभी ने निमंत्रण स्वीकार कर लिया, जो यात्रा कर रहा था।"
       },
       {
-        en: "Daily practice will positively affect your fluency and boost its effect.",
-        hi: "दैनिक अभ्यास आपकी धाराप्रवाहता को सकारात्मक रूप से प्रभावित करेगा और उसका असर बढ़ाएगा।",
-      },
+        "en": "Daily practice will positively affect your fluency and boost its effect.",
+        "hi": "दैनिक अभ्यास आपकी धाराप्रवाहता को सकारात्मक रूप से प्रभावित करेगा और उसका असर बढ़ाएगा।"
+      }
     ],
-    quickCheck: {
-      question: "Pick the right pair: 'Please ____ me on how not to ____ my confidence.'",
-      options: ["advice / loose", "advise / lose", "advise / loose"],
-      correctIndex: 1,
-      explanation: "'Advise' is the verb ('guide me') and 'lose' is the verb ('stop having').",
-    },
+    "quickCheck": {
+      "question": "Pick the right pair: 'Please ____ me on how not to ____ my confidence.'",
+      "options": [
+        "advice / loose",
+        "advise / lose",
+        "advise / loose"
+      ],
+      "correctIndex": 1,
+      "explanation": "'Advise' is the verb ('guide me') and 'lose' is the verb ('stop having')."
+    }
   },
   {
-    id: "topic-30",
-    lessonNumber: 30,
-    module: "vocab-drills",
-    level: "advanced",
-    title: "58 One-Word Substitutions for Crisp Speaking",
-    hindiTitle: "वाक्यांश के लिए एक शब्द (58 One-Word Substitutions)",
-    coreRuleEn:
-      "Replace wordy phrases with one crisp term: Bilingual (speaks 2 languages), Optimist (looks at bright side), Versatile (many talents), Inevitable (cannot be avoided), Contemporary (of the same time).",
-    coreRuleHi:
-      "लंबी बात को एक सटीक शब्द में कहें: Optimist (आशावादी), Bilingual (दो भाषाएँ बोलने वाला), Versatile (बहुमुखी प्रतिभा), Audible (जो सुनाई दे), Inevitable (जिसे टाला न जा सके)।",
-    formula: "One who sees the bright side -> Optimist | Speaks many languages -> Polyglot",
-    widgetType: "none",
-    examples: [
+    "id": "topic-33",
+    "lessonNumber": 33,
+    "module": "vocab-drills",
+    "level": "advanced",
+    "title": "One Word Substitution",
+    "hindiTitle": "अनेक शब्दों के लिए एक शब्द (One Word Substitution)",
+    "coreRuleEn": "Replace wordy phrases with one crisp term: Bilingual (speaks 2 languages), Optimist (looks at bright side), Versatile (many talents), Inevitable (cannot be avoided), Contemporary (of the same time).",
+    "coreRuleHi": "लंबी बात को एक सटीक शब्द में कहें: Optimist (आशावादी), Bilingual (दो भाषाएँ बोलने वाला), Versatile (बहुमुखी प्रतिभा), Audible (जो सुनाई दे), Inevitable (जिसे टाला न जा सके)।",
+    "formula": "One who sees the bright side -> Optimist | Speaks many languages -> Polyglot",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "As an optimist, she treats every mistake as a stepping stone.",
-        hi: "एक आशावादी व्यक्ति के रूप में, वह हर गलती को सीखने की सीढ़ी मानती है।",
+        "en": "As an optimist, she treats every mistake as a stepping stone.",
+        "hi": "एक आशावादी व्यक्ति के रूप में, वह हर गलती को सीखने की सीढ़ी मानती है।"
       },
       {
-        en: "Please keep your voice loud enough so it remains audible at the back.",
-        hi: "कृपया अपनी आवाज़ पर्याप्त तेज़ रखें ताकि पीछे तक सुनाई दे।",
-      },
+        "en": "Please keep your voice loud enough so it remains audible at the back.",
+        "hi": "कृपया अपनी आवाज़ पर्याप्त तेज़ रखें ताकि पीछे तक सुनाई दे।"
+      }
     ],
-    quickCheck: {
-      question: "A person who speaks two languages fluently is called:",
-      options: ["Biannual", "Bilingual", "Biography"],
-      correctIndex: 1,
-      explanation: "'Bi-' (two) + 'lingual' (tongue/language) = Bilingual.",
-    },
+    "quickCheck": {
+      "question": "A person who speaks two languages fluently is called:",
+      "options": [
+        "Biannual",
+        "Bilingual",
+        "Biography"
+      ],
+      "correctIndex": 1,
+      "explanation": "'Bi-' (two) + 'lingual' (tongue/language) = Bilingual."
+    }
   },
   {
-    id: "topic-31",
-    lessonNumber: 31,
-    module: "vocab-drills",
-    level: "advanced",
-    title: "Special & Complex Daily Expressions (266+ Spoken Chunks)",
-    hindiTitle: "विशेष बोलचाल के जटिल वाक्य (By the time, As far as, What if, Bound to)",
-    coreRuleEn:
-      "Sound effortless using native sentence starters: 'As far as I know', 'What if...', 'Chances are that...', 'Hardly had I...', 'Nothing short of', 'All of a sudden', and 'Bound to happen'.",
-    coreRuleHi:
-      "खास बोलचाल की शुरुआत: As far as I'm concerned (जहाँ तक मेरा सवाल है), What if (क्या होगा अगर), It is high time we started (अब सही समय आ गया है कि), Bound to (होना तय है)।",
-    formula: "It is high time + Sub + V2  |  As far as + [perspective] + is concerned...",
-    widgetType: "none",
-    examples: [
+    "id": "topic-34",
+    "lessonNumber": 34,
+    "module": "fluency-mastery",
+    "level": "advanced",
+    "title": "Special & Complex Sentences",
+    "hindiTitle": "विशेष व जटिल वाक्य (Special & Complex Sentences: By the time, As far as, What if)",
+    "coreRuleEn": "Sound effortless using native sentence starters: 'As far as I know', 'What if...', 'Chances are that...', 'Hardly had I...', 'Nothing short of', 'All of a sudden', and 'Bound to happen'.",
+    "coreRuleHi": "खास बोलचाल की शुरुआत: As far as I'm concerned (जहाँ तक मेरा सवाल है), What if (क्या होगा अगर), It is high time we started (अब सही समय आ गया है कि), Bound to (होना तय है)।",
+    "formula": "It is high time + Sub + V2  |  As far as + [perspective] + is concerned...",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "As far as fluency is concerned, speaking daily is bound to give results.",
-        hi: "जहाँ तक धाराप्रवाहता की बात है, रोज़ बोलने से परिणाम मिलना तय है।",
+        "en": "As far as fluency is concerned, speaking daily is bound to give results.",
+        "hi": "जहाँ तक धाराप्रवाहता की बात है, रोज़ बोलने से परिणाम मिलना तय है।"
       },
       {
-        en: "It is high time we stopped translating in our heads.",
-        hi: "अब सही समय आ गया है कि हम दिमाग में अनुवाद करना बंद करें।",
-      },
+        "en": "It is high time we stopped translating in our heads.",
+        "hi": "अब सही समय आ गया है कि हम दिमाग में अनुवाद करना बंद करें।"
+      }
     ],
-    quickCheck: {
-      question: "Which verb form follows 'It is high time you ____ speaking daily'?",
-      options: ["start", "started", "will start"],
-      correctIndex: 1,
-      explanation: "'It is high time + Subject' always takes Past Simple (V2: 'started') to show urgency!",
-    },
+    "quickCheck": {
+      "question": "Which verb form follows 'It is high time you ____ speaking daily'?",
+      "options": [
+        "start",
+        "started",
+        "will start"
+      ],
+      "correctIndex": 1,
+      "explanation": "'It is high time + Subject' always takes Past Simple (V2: 'started') to show urgency!"
+    }
   },
   {
-    id: "topic-32",
-    lessonNumber: 32,
-    module: "vocab-drills",
-    level: "intermediate",
-    title: "Extensive Translation Drills (Hindi Thought -> Natural English)",
-    hindiTitle: "विस्तृत अनुवाद अभ्यास (सोच से सीधा अंग्रेज़ी वाक्य बनाना)",
-    coreRuleEn:
-      "Bridge Hindi thought to English structure smoothly by spotting Tense + Modality + Subject first, rather than translating word order backwards.",
-    coreRuleHi:
-      "वाक्य के अंत की पहचान ('रहा था', 'चाहिए था', 'करवाया') देखकर तुरंत Tense/Modal चुनें और शब्दों के क्रम को सीधा English पैटर्न (Sub + Verb + Object) में ढालें।",
-    formula: "Identify: (1) Subject -> (2) Helping Verb / Tense -> (3) Action V -> (4) Object -> (5) Time/Place",
-    widgetType: "none",
-    examples: [
+    "id": "topic-35",
+    "lessonNumber": 35,
+    "module": "fluency-mastery",
+    "level": "advanced",
+    "title": "Extensive Translation Exercise",
+    "hindiTitle": "विस्तृत अनुवाद अभ्यास (Extensive Translation Exercise)",
+    "coreRuleEn": "Bridge Hindi thought to English structure smoothly by spotting Tense + Modality + Subject first, rather than translating word order backwards.",
+    "coreRuleHi": "वाक्य के अंत की पहचान ('रहा था', 'चाहिए था', 'करवाया') देखकर तुरंत Tense/Modal चुनें और शब्दों के क्रम को सीधा English पैटर्न (Sub + Verb + Object) में ढालें।",
+    "formula": "Identify: (1) Subject -> (2) Helping Verb / Tense -> (3) Action V -> (4) Object -> (5) Time/Place",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Do you happen to know where the conference hall is located?",
-        hi: "क्या आपको संयोग से पता है कि कॉन्फ्रेंस हॉल कहाँ स्थित है?",
+        "en": "Do you happen to know where the conference hall is located?",
+        "hi": "क्या आपको संयोग से पता है कि कॉन्फ्रेंस हॉल कहाँ स्थित है?"
       },
       {
-        en: "Had I known about the traffic jam, I would have taken the metro.",
-        hi: "अगर मुझे ट्रैफिक जाम के बारे में पता होता, तो मैं मेट्रो पकड़ लेता।",
-      },
+        "en": "Had I known about the traffic jam, I would have taken the metro.",
+        "hi": "अगर मुझे ट्रैफिक जाम के बारे में पता होता, तो मैं मेट्रो पकड़ लेता।"
+      }
     ],
-    quickCheck: {
-      question: "Translate naturally: 'तुम्हें इस तरह गुस्सा नहीं होना चाहिए था।'",
-      options: [
+    "quickCheck": {
+      "question": "Translate naturally: 'तुम्हें इस तरह गुस्सा नहीं होना चाहिए था।'",
+      "options": [
         "You shouldn't have got angry like this.",
         "You don't should angry like this.",
-        "You haven't should angry.",
+        "You haven't should angry."
       ],
-      correctIndex: 0,
-      explanation: "Past regret negative uses 'shouldn't have + V3 (got/gotten)'.",
-    },
+      "correctIndex": 0,
+      "explanation": "Past regret negative uses 'shouldn't have + V3 (got/gotten)'."
+    }
   },
   {
-    id: "topic-33",
-    lessonNumber: 33,
-    module: "vocab-drills",
-    level: "intermediate",
-    title: "Objective Grammar Drills: Verbs (50), Articles (50) & Prepositions (75)",
-    hindiTitle: "175 वस्तुनिष्ठ अभ्यास (Verbs, Articles और Prepositions Tests)",
-    coreRuleEn:
-      "Sharpen instant accuracy on Subject-Verb Agreement ('Neither of the boys has...'), Articles ('the Ganga', zero article before sports), and tricky Prepositions ('good at', 'interested in', 'congratulate on', 'complain about').",
-    coreRuleHi:
-      "स्पोकन व परीक्षा दोनों के लिए सटीक नियम: Each/Every/Neither के साथ Singular Verb, खेल/विषय के पहले कोई Article नहीं, और Fixed Prepositions (Good at, Afraid of, Proud of, Congratulate on)।",
-    formula: "Neither / Each of + Plural Noun + SINGULAR Verb | Good at | Afraid of | Rely on",
-    widgetType: "none",
-    examples: [
+    "id": "topic-36",
+    "lessonNumber": 36,
+    "module": "vocab-drills",
+    "level": "intermediate",
+    "title": "Objective Exercises",
+    "hindiTitle": "वस्तुनिष्ठ अभ्यास (Objective Exercises: Verbs, Articles, Prepositions)",
+    "coreRuleEn": "Sharpen instant accuracy on Subject-Verb Agreement ('Neither of the boys has...'), Articles ('the Ganga', zero article before sports), and tricky Prepositions ('good at', 'interested in', 'congratulate on', 'complain about').",
+    "coreRuleHi": "स्पोकन व परीक्षा दोनों के लिए सटीक नियम: Each/Every/Neither के साथ Singular Verb, खेल/विषय के पहले कोई Article नहीं, और Fixed Prepositions (Good at, Afraid of, Proud of, Congratulate on)।",
+    "formula": "Neither / Each of + Plural Noun + SINGULAR Verb | Good at | Afraid of | Rely on",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Neither of the candidates was nervous during the panel round.",
-        hi: "पैनल राउंड के दौरान दोनों उम्मीदवारों में से कोई भी घबराया नहीं था।",
+        "en": "Neither of the candidates was nervous during the panel round.",
+        "hi": "पैनल राउंड के दौरान दोनों उम्मीदवारों में से कोई भी घबराया नहीं था।"
       },
       {
-        en: "She is remarkably good at explaining complex ideas simply.",
-        hi: "वह जटिल विचारों को सरलता से समझाने में काफी अच्छी है।",
-      },
+        "en": "She is remarkably good at explaining complex ideas simply.",
+        "hi": "वह जटिल विचारों को सरलता से समझाने में काफी अच्छी है।"
+      }
     ],
-    quickCheck: {
-      question: "Fill the fixed preposition: 'I congratulate you ___ your promotion!'",
-      options: ["for", "on", "with"],
-      correctIndex: 1,
-      explanation: "Always 'congratulate someone ON something' (never 'for').",
-    },
+    "quickCheck": {
+      "question": "Fill the fixed preposition: 'I congratulate you ___ your promotion!'",
+      "options": [
+        "for",
+        "on",
+        "with"
+      ],
+      "correctIndex": 1,
+      "explanation": "Always 'congratulate someone ON something' (never 'for')."
+    }
   },
   {
-    id: "topic-34",
-    lessonNumber: 34,
-    module: "fluency-mastery",
-    level: "intermediate",
-    title: "Sentence Correction Clinic (228 Classic Errors Fixed)",
-    hindiTitle: "वाक्य शुद्धि (228 आम गलतियाँ और उनका सही रूप)",
-    coreRuleEn:
-      "Eliminate redundancy and Indian-English traps permanently: drop 'back' after return ('return it', not 'return back'), drop 'more' with 'better', say 'cousin' (not 'cousin brother'), 'discuss a topic' (no 'about'), and 'entered the room' (no 'into').",
-    coreRuleHi:
-      "दोहराव और गलत अनुवाद बंद करें: Return back -> Return, Cousin brother -> Cousin, Discuss about -> Discuss, Enter into the room -> Enter the room, Passed out -> Graduated.",
-    formula: "Discuss [topic] (no about) | Return [item] (no back) | Order [coffee] (no for)",
-    widgetType: "none",
-    examples: [
+    "id": "topic-37",
+    "lessonNumber": 37,
+    "module": "vocab-drills",
+    "level": "advanced",
+    "title": "Sentence Correction Exercises",
+    "hindiTitle": "वाक्य शुद्धि अभ्यास (Sentence Correction: Exercise I & II)",
+    "coreRuleEn": "Eliminate redundancy and Indian-English traps permanently: drop 'back' after return ('return it', not 'return back'), drop 'more' with 'better', say 'cousin' (not 'cousin brother'), 'discuss a topic' (no 'about'), and 'entered the room' (no 'into').",
+    "coreRuleHi": "दोहराव और गलत अनुवाद बंद करें: Return back -> Return, Cousin brother -> Cousin, Discuss about -> Discuss, Enter into the room -> Enter the room, Passed out -> Graduated.",
+    "formula": "Discuss [topic] (no about) | Return [item] (no back) | Order [coffee] (no for)",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Let us discuss the quarterly roadmap. (Not: discuss about)",
-        hi: "आइए तिमाही रोडमैप पर चर्चा करें। ('discuss about' गलत है)",
+        "en": "Let us discuss the quarterly roadmap. (Not: discuss about)",
+        "hi": "आइए तिमाही रोडमैप पर चर्चा करें। ('discuss about' गलत है)"
       },
       {
-        en: "We ordered two sandwiches and coffee. (Not: ordered for)",
-        hi: "हमने दो सैंडविच और कॉफ़ी ऑर्डर की।",
-      },
+        "en": "We ordered two sandwiches and coffee. (Not: ordered for)",
+        "hi": "हमने दो सैंडविच और कॉफ़ी ऑर्डर की।"
+      }
     ],
-    quickCheck: {
-      question: "Pick the 100% error-free sentence:",
-      options: [
+    "quickCheck": {
+      "question": "Pick the 100% error-free sentence:",
+      "options": [
         "Please return back my charger tomorrow.",
         "I am going to my cousin sister's wedding.",
-        "She graduated from college last June and joined a startup.",
+        "She graduated from college last June and joined a startup."
       ],
-      correctIndex: 2,
-      explanation: "Avoid 'return back' (use 'return') and 'cousin sister' (use 'cousin').",
-    },
+      "correctIndex": 2,
+      "explanation": "Avoid 'return back' (use 'return') and 'cousin sister' (use 'cousin')."
+    }
   },
   {
-    id: "topic-35",
-    lessonNumber: 35,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "Mixed Concept Speed Challenges & Mock Tests",
-    hindiTitle: "मिश्रित ग्रामर और स्पोकन चैलेंज टेस्ट",
-    coreRuleEn:
-      "Combine Tenses, Modals, Conditionals, Voice, and Phrasal Verbs in rapid context switching — the exact skill needed in fast group discussions and unscripted conversations.",
-    coreRuleHi:
-      "असली बातचीत में Tense, Modal, Passive और Preposition एक साथ बदलते हैं — तेज मिक्स टेस्ट से दिमाग की रफ़्तार बढ़ाएं।",
-    formula: "Listen Cue -> Identify Time/Role -> Choose Active/Passive/Modal -> Speak!",
-    widgetType: "none",
-    examples: [
+    "id": "topic-38",
+    "lessonNumber": 38,
+    "module": "fluency-mastery",
+    "level": "intermediate",
+    "title": "Mixed Practice Exercises",
+    "hindiTitle": "मिश्रित अभ्यास (Mixed Practice Exercises)",
+    "coreRuleEn": "Combine Tenses, Modals, Conditionals, Voice, and Phrasal Verbs in rapid context switching — the exact skill needed in fast group discussions and unscripted conversations.",
+    "coreRuleHi": "असली बातचीत में Tense, Modal, Passive और Preposition एक साथ बदलते हैं — तेज मिक्स टेस्ट से दिमाग की रफ़्तार बढ़ाएं।",
+    "formula": "Listen Cue -> Identify Time/Role -> Choose Active/Passive/Modal -> Speak!",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Hardly had the meeting started when the Wi-Fi was restored.",
-        hi: "मीटिंग शुरू ही हुई थी कि वाई-फ़ाई वापस चालू हो गया।",
+        "en": "Hardly had the meeting started when the Wi-Fi was restored.",
+        "hi": "मीटिंग शुरू ही हुई थी कि वाई-फ़ाई वापस चालू हो गया।"
       },
       {
-        en: "If he weren't busy, he would definitely have joined our call.",
-        hi: "अगर वह व्यस्त न होता, तो निश्चित रूप से हमारी कॉल में जुड़ जाता।",
-      },
+        "en": "If he weren't busy, he would definitely have joined our call.",
+        "hi": "अगर वह व्यस्त न होता, तो निश्चित रूप से हमारी कॉल में जुड़ जाता।"
+      }
     ],
-    quickCheck: {
-      question: "Spot the cohesive mixed-tense sentence:",
-      options: [
+    "quickCheck": {
+      "question": "Spot the cohesive mixed-tense sentence:",
+      "options": [
         "Although she was tired, yet she submits the report.",
         "Although she was tired, she submitted the report on time.",
-        "Although she tired, she had submit report.",
+        "Although she tired, she had submit report."
       ],
-      correctIndex: 1,
-      explanation: "Both clauses align naturally in Simple Past.",
-    },
+      "correctIndex": 1,
+      "explanation": "Both clauses align naturally in Simple Past."
+    }
   },
   {
-    id: "topic-36",
-    lessonNumber: 36,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "Extensive Paragraph & Thought Flow Translation",
-    hindiTitle: "पूरे पैराग्राफ बोलना और विचारों को जोड़ना (Connectors)",
-    coreRuleEn:
-      "Move beyond single sentences to 4–6 connected sentences using seamless transitions: 'First of all', 'On top of that', 'However', 'As a result', and 'Eventually'.",
-    coreRuleHi:
-      "एक-एक वाक्य से आगे बढ़कर पूरे पैराग्राफ बोलें: First of all (सबसे पहले), Moreover (इसके अलावा), Consequently (नतीजतन), और Finally (अंततः) से विचारों को जोड़ें।",
-    formula: "Opening Point + Supporting Detail ('For instance') + Contrast ('However') + Takeaway",
-    widgetType: "none",
-    examples: [
+    "id": "topic-39",
+    "lessonNumber": 39,
+    "module": "fluency-mastery",
+    "level": "advanced",
+    "title": "Mixed Test Papers",
+    "hindiTitle": "मिश्रित टेस्ट पेपर्स (Mixed Test Papers: सभी टॉपिक्स का मूल्यांकन)",
+    "coreRuleEn": "Test your command across Tenses, Modals, Passive Voice, Prepositions, Conjunctions, and Causatives together in mixed exam-style & spoken translation papers.",
+    "coreRuleHi": "सभी ग्रामर और स्पोकन नियमों (Tenses, Modals, Passive, Prepositions, Conjunctions, Causatives) को एक साथ मिश्रित टेस्ट पेपर्स में हल करके अपनी तैयारी जाँचें।",
+    "formula": "Identify Time/Tense -> Pick Helper -> Check Voice (Active/Passive) -> Speak Cleanly",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "At first, speaking in front of colleagues feels intimidating; however, ten minutes of daily aloud practice gradually builds lasting confidence.",
-        hi: "शुरुआत में सहकर्मियों के सामने बोलना डरावना लगता है; हालांकि, रोज़ दस मिनट ज़ोर से अभ्यास करने से धीरे-धीरे स्थायी आत्मविश्वास आता है।",
+        "en": "Had you informed me earlier, I would have helped you.",
+        "hi": "अगर आपने मुझे पहले बताया होता, तो मैं आपकी मदद कर देता।"
       },
+      {
+        "en": "Neither Rohit nor his friends were ready for the test.",
+        "hi": "न तो रोहित और न ही उसके दोस्त टेस्ट के लिए तैयार थे।"
+      },
+      {
+        "en": "The broken chair is being repaired by the carpenter.",
+        "hi": "टूटी हुई कुर्सी बढ़ई द्वारा ठीक की जा रही है।"
+      }
     ],
-    quickCheck: {
-      question: "Which connector best introduces an opposite point smoothly?",
-      options: ["Furthermore", "Nevertheless / However", "For example"],
-      correctIndex: 1,
-      explanation: "'However' or 'Nevertheless' signals a smooth contrast without sounding blunt.",
-    },
+    "quickCheck": {
+      "question": "Choose the correct mixed-grammar sentence:",
+      "options": [
+        "He has been living here since five years.",
+        "He has been living here for five years.",
+        "He is living here for five years."
+      ],
+      "correctIndex": 1,
+      "explanation": "Duration ('five years') uses 'for' with Perfect Continuous ('has been living')."
+    }
   },
   {
-    id: "topic-37",
-    lessonNumber: 37,
-    module: "fluency-mastery",
-    level: "beginner",
-    title: "30 Real-Life Written Conversations Practice",
-    hindiTitle: "30 असली जीवन की बातचीत (Clinic, Shop, Bank, Hostel, Office)",
-    coreRuleEn:
-      "Practice real situations line-by-line: Doctor's Clinic, Toy Shop, Homework, Job Update, Teacher Doubt, Gym, Hostel, Medical Shop, Train/Bus, Bank Account, Bargain, Leave Application, Morning Routine, Party & more — live in the Courses -> Dialogues tab!",
-    coreRuleHi:
-      "डॉक्टर क्लिनिक, बैंक, बस कंडक्टर, मोलभाव, हॉस्टल, जिम, जॉब और टीचर से डाउट पूछने जैसी सभी 30 असली बातचीत Courses -> Dialogues में बोलकर अभ्यास करें!",
-    formula: "Greeting -> Polite Request / Opening -> Natural Follow-up -> Courteous Closing",
-    widgetType: "none",
-    examples: [
+    "id": "topic-40",
+    "lessonNumber": 40,
+    "module": "fluency-mastery",
+    "level": "intermediate",
+    "title": "Translation Exercises",
+    "hindiTitle": "अनुवाद अभ्यास (English to Hindi & Hindi to English Passages)",
+    "coreRuleEn": "Move beyond single sentences to 4–6 connected sentences using seamless transitions: 'First of all', 'On top of that', 'However', 'As a result', and 'Eventually'.",
+    "coreRuleHi": "एक-एक वाक्य से आगे बढ़कर पूरे पैराग्राफ बोलें: First of all (सबसे पहले), Moreover (इसके अलावा), Consequently (नतीजतन), और Finally (अंततः) से विचारों को जोड़ें।",
+    "formula": "Opening Point + Supporting Detail ('For instance') + Contrast ('However') + Takeaway",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Excuse me, could you please guide me to the account opening counter?",
-        hi: "माफ़ कीजिए, क्या आप कृपया मुझे खाता खोलने वाले काउंटर का रास्ता बता सकते हैं?",
-      },
-      {
-        en: "Doctor, I've been having a mild headache and sore throat since yesterday evening.",
-        hi: "डॉक्टर साहब, मुझे कल शाम से हल्का सिरदर्द और गले में खराश हो रही है।",
-      },
+        "en": "At first, speaking in front of colleagues feels intimidating; however, ten minutes of daily aloud practice gradually builds lasting confidence.",
+        "hi": "शुरुआत में सहकर्मियों के सामने बोलना डरावना लगता है; हालांकि, रोज़ दस मिनट ज़ोर से अभ्यास करने से धीरे-धीरे स्थायी आत्मविश्वास आता है।"
+      }
     ],
-    quickCheck: {
-      question: "When asking a shopkeeper for a lower price politely, what sounds best?",
-      options: [
+    "quickCheck": {
+      "question": "Which connector best introduces an opposite point smoothly?",
+      "options": [
+        "Furthermore",
+        "Nevertheless / However",
+        "For example"
+      ],
+      "correctIndex": 1,
+      "explanation": "'However' or 'Nevertheless' signals a smooth contrast without sounding blunt."
+    }
+  },
+  {
+    "id": "topic-41",
+    "lessonNumber": 41,
+    "module": "fluency-mastery",
+    "level": "intermediate",
+    "title": "Written Conversations",
+    "hindiTitle": "लिखित बातचीत (Written Conversations 1–30: Clinic, Shop, Bank, Office)",
+    "coreRuleEn": "Practice real situations line-by-line: Doctor's Clinic, Toy Shop, Homework, Job Update, Teacher Doubt, Gym, Hostel, Medical Shop, Train/Bus, Bank Account, Bargain, Leave Application, Morning Routine, Party & more — live in the Courses -> Dialogues tab!",
+    "coreRuleHi": "डॉक्टर क्लिनिक, बैंक, बस कंडक्टर, मोलभाव, हॉस्टल, जिम, जॉब और टीचर से डाउट पूछने जैसी सभी 30 असली बातचीत Courses -> Dialogues में बोलकर अभ्यास करें!",
+    "formula": "Greeting -> Polite Request / Opening -> Natural Follow-up -> Courteous Closing",
+    "widgetType": "none",
+    "examples": [
+      {
+        "en": "Excuse me, could you please guide me to the account opening counter?",
+        "hi": "माफ़ कीजिए, क्या आप कृपया मुझे खाता खोलने वाले काउंटर का रास्ता बता सकते हैं?"
+      },
+      {
+        "en": "Doctor, I've been having a mild headache and sore throat since yesterday evening.",
+        "hi": "डॉक्टर साहब, मुझे कल शाम से हल्का सिरदर्द और गले में खराश हो रही है।"
+      }
+    ],
+    "quickCheck": {
+      "question": "When asking a shopkeeper for a lower price politely, what sounds best?",
+      "options": [
         "Very costly! Give discount.",
         "Could you consider a slight discount if I take two?",
-        "Why you sell high price?",
+        "Why you sell high price?"
       ],
-      correctIndex: 1,
-      explanation: "'Could you consider...' sounds polite, confident, and persuasive.",
-    },
+      "correctIndex": 1,
+      "explanation": "'Could you consider...' sounds polite, confident, and persuasive."
+    }
   },
   {
-    id: "topic-38",
-    lessonNumber: 38,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "Pronunciation & Fluency Flow Checkpoints",
-    hindiTitle: "स्वर-संधान, शब्द तनाव (Word Stress) और लयबद्ध उच्चारण",
-    coreRuleEn:
-      "Notice syllable stress shifts ('PRE-sent' as noun vs 'pre-SENT' as verb), clear ending consonants (-ed, -s), and smooth pausing at punctuation instead of rushing.",
-    coreRuleHi:
-      "सही शब्द पर ज़ोर (Stress), अंतिम अक्षरों (-s, -ed) का साफ़ उच्चारण और कॉमा/फुल-स्टॉप पर छोटा विराम आपकी आवाज़ को तुरंत स्पष्ट और प्रभावशाली बनाता है।",
-    formula: "Pause briefly at commas (,) | Emphasize content words (Nouns, Main Verbs, Adjectives)",
-    widgetType: "soundboard",
-    examples: [
+    "id": "topic-42",
+    "lessonNumber": 42,
+    "module": "fluency-mastery",
+    "level": "intermediate",
+    "title": "Passage Listening Exercises",
+    "hindiTitle": "गद्यांश श्रवण अभ्यास (Passage Listening Exercises & Retelling)",
+    "coreRuleEn": "Listen at 0.75x or 1.0x speed across 10 curated stories and essays (Nuclear vs Joint Family, John Love, Call Centers, Colors of Life, Diwali, Childhood, Best Day of My Life...), then retell the gist in your own words in our Story Studio!",
+    "coreRuleHi": "10 चुनिंदा कहानियाँ और निबंध (परिवार, दीपावली, बचपन, जीवन के रंग आदि) 0.75x या 1.0x स्पीड में सुनें, प्रश्न हल करें और AI को अपने शब्दों में सुनाएं!",
+    "formula": "Listen Active -> Note 3 Keywords -> Answer Quiz -> Retell Summary Aloud",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "We are going to pre-SENT our annual project PRE-sent today.",
-        hi: "हम आज अपना वार्षिक प्रोजेक्ट प्रेजेंट करने जा रहे हैं।",
-      },
+        "en": "In my childhood, evenings meant playing outdoors with neighborhood friends until dusk.",
+        "hi": "मेरे बचपन में शाम का मतलब अंधेरा होने तक मोहल्ले के दोस्तों के साथ बाहर खेलना होता था।"
+      }
     ],
-    quickCheck: {
-      question: "What makes spoken English easiest for listeners to understand?",
-      options: [
-        "Speaking as fast as possible",
-        "Clear consonant endings, natural word stress, and short pauses",
-        "Using only complicated words",
-      ],
-      correctIndex: 1,
-      explanation: "Clarity comes from pacing, pauses, and crisp word endings—not speed!",
-    },
-  },
-  {
-    id: "topic-39",
-    lessonNumber: 39,
-    module: "fluency-mastery",
-    level: "intermediate",
-    title: "Storytelling & 10 Passage Listening Exercises",
-    hindiTitle: "कहानी सुनाना और 10 गद्यांश श्रवण अभ्यास (Listening & Retell)",
-    coreRuleEn:
-      "Listen at 0.75x or 1.0x speed across 10 curated stories and essays (Nuclear vs Joint Family, John Love, Call Centers, Colors of Life, Diwali, Childhood, Best Day of My Life...), then retell the gist in your own words in our Story Studio!",
-    coreRuleHi:
-      "10 चुनिंदा कहानियाँ और निबंध (परिवार, दीपावली, बचपन, जीवन के रंग आदि) 0.75x या 1.0x स्पीड में सुनें, प्रश्न हल करें और AI को अपने शब्दों में सुनाएं!",
-    formula: "Listen Active -> Note 3 Keywords -> Answer Quiz -> Retell Summary Aloud",
-    widgetType: "none",
-    examples: [
-      {
-        en: "In my childhood, evenings meant playing outdoors with neighborhood friends until dusk.",
-        hi: "मेरे बचपन में शाम का मतलब अंधेरा होने तक मोहल्ले के दोस्तों के साथ बाहर खेलना होता था।",
-      },
-    ],
-    quickCheck: {
-      question: "What is the best technique after listening to a 1-minute English story?",
-      options: [
+    "quickCheck": {
+      "question": "What is the best technique after listening to a 1-minute English story?",
+      "options": [
         "Memorize every single word verbatim",
         "Retell the core plot in 4-5 simple sentences in your own words",
-        "Skip directly without speaking",
+        "Skip directly without speaking"
       ],
-      correctIndex: 1,
-      explanation: "Retelling in your own words activates real speaking memory without rote stress.",
-    },
+      "correctIndex": 1,
+      "explanation": "Retelling in your own words activates real speaking memory without rote stress."
+    }
   },
   {
-    id: "topic-40",
-    lessonNumber: 40,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "61 Popular Idioms & 25 Proverbs (कहावतें और मुहावरे)",
-    hindiTitle: "61 लोकप्रिय मुहावरे (Idioms) और 25 कहावतें (Proverbs)",
-    coreRuleEn:
-      "Sprinkle crisp idioms and proverbs in discussions: 'A piece of cake' (very easy), 'Break a leg' (good luck), 'Bite the bullet' (face difficulty bravely), 'Actions speak louder than words', 'Where there's a will, there's a way'.",
-    coreRuleHi:
-      "मुहावरे व कहावतें: Piece of cake (बहुत आसान), Once in a blue moon (ईद का चाँद), Blessing in disguise (छुपा हुआ वरदान), Honesty is the best policy, और Barking dogs seldom bite।",
-    formula: "Idiom = Figurative phrase ('Hit the sack' = sleep) | Proverb = Wisdom saying",
-    widgetType: "none",
-    examples: [
+    "id": "topic-43",
+    "lessonNumber": 43,
+    "module": "vocab-drills",
+    "level": "advanced",
+    "title": "Idioms & Proverbs",
+    "hindiTitle": "मुहावरे और कहावतें (Idioms & Proverbs)",
+    "coreRuleEn": "Sprinkle crisp idioms and proverbs in discussions: 'A piece of cake' (very easy), 'Break a leg' (good luck), 'Bite the bullet' (face difficulty bravely), 'Actions speak louder than words', 'Where there's a will, there's a way'.",
+    "coreRuleHi": "मुहावरे व कहावतें: Piece of cake (बहुत आसान), Once in a blue moon (ईद का चाँद), Blessing in disguise (छुपा हुआ वरदान), Honesty is the best policy, और Barking dogs seldom bite।",
+    "formula": "Idiom = Figurative phrase ('Hit the sack' = sleep) | Proverb = Wisdom saying",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "At first the new software seemed tough, but after a week it became a piece of cake.",
-        hi: "शुरू में नया सॉफ्टवेयर कठिन लगा, पर एक हफ्ते बाद वह बाएँ हाथ का खेल बन गया।",
+        "en": "At first the new software seemed tough, but after a week it became a piece of cake.",
+        "hi": "शुरू में नया सॉफ्टवेयर कठिन लगा, पर एक हफ्ते बाद वह बाएँ हाथ का खेल बन गया।"
       },
       {
-        en: "Always remember that actions speak louder than words in any workplace.",
-        hi: "हमेशा याद रखें कि किसी भी कार्यस्थल में बातों से ज़्यादा काम बोलता है।",
-      },
+        "en": "Always remember that actions speak louder than words in any workplace.",
+        "hi": "हमेशा याद रखें कि किसी भी कार्यस्थल में बातों से ज़्यादा काम बोलता है।"
+      }
     ],
-    quickCheck: {
-      question: "What does 'a blessing in disguise' mean?",
-      options: [
+    "quickCheck": {
+      "question": "What does 'a blessing in disguise' mean?",
+      "options": [
         "A visible misfortune with zero value",
         "Something that looks bad at first but turns out helpful later",
-        "Hiding a gift box",
+        "Hiding a gift box"
       ],
-      correctIndex: 1,
-      explanation: "A blessing in disguise is an apparent setback that brings unexpected good.",
-    },
+      "correctIndex": 1,
+      "explanation": "A blessing in disguise is an apparent setback that brings unexpected good."
+    }
   },
   {
-    id: "topic-41",
-    lessonNumber: 41,
-    module: "fluency-mastery",
-    level: "intermediate",
-    title: "Spoken Accuracy Review & Course Readiness Assessment",
-    hindiTitle: "स्पोकन मूल्यांकन और कोर्स सर्टिफिकेट तैयारी (Assessment)",
-    coreRuleEn:
-      "Evaluate yourself across all pillars: Grammar Accuracy, Daily Vocabulary, Listening Comprehension, and Unscripted Speaking Fluency to unlock your verifiable BolEnglish AI Certificate on Dashboard.",
-    coreRuleHi:
-      "व्याकरण, शब्दावली, सुनकर समझने और बिना रुके बोलने की चारों क्षमताओं का आकलन करके Dashboard से अपना कोर्स सर्टिफिकेट प्राप्त करें।",
-    formula: "Complete Track Lessons + Play AI Fun Tests + Maintain 15m/day Speaking Habit",
-    widgetType: "none",
-    examples: [
+    "id": "topic-44",
+    "lessonNumber": 44,
+    "module": "fluency-mastery",
+    "level": "advanced",
+    "title": "Englishwale Certification Assessment",
+    "hindiTitle": "प्रमाणन मूल्यांकन (Written, Telephonic & Recording Assessment)",
+    "coreRuleEn": "Evaluate yourself across all pillars: Grammar Accuracy, Daily Vocabulary, Listening Comprehension, and Unscripted Speaking Fluency to unlock your verifiable BolEnglish AI Certificate on Dashboard.",
+    "coreRuleHi": "व्याकरण, शब्दावली, सुनकर समझने और बिना रुके बोलने की चारों क्षमताओं का आकलन करके Dashboard से अपना कोर्स सर्टिफिकेट प्राप्त करें।",
+    "formula": "Complete Track Lessons + Play AI Fun Tests + Maintain 15m/day Speaking Habit",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "Consistency over 30 days transforms hesitation into natural automatic speech.",
-        hi: "30 दिनों की निरंतरता झिझक को स्वाभाविक धाराप्रवाह बोलचाल में बदल देती है।",
-      },
+        "en": "Consistency over 30 days transforms hesitation into natural automatic speech.",
+        "hi": "30 दिनों की निरंतरता झिझक को स्वाभाविक धाराप्रवाह बोलचाल में बदल देती है।"
+      }
     ],
-    quickCheck: {
-      question: "Which daily habit drives the fastest spoken fluency gain?",
-      options: [
+    "quickCheck": {
+      "question": "Which daily habit drives the fastest spoken fluency gain?",
+      "options": [
         "Passive silent reading alone",
         "Daily 15-minute mix of listening aloud + active speaking feedback",
-        "Learning rare dictionary words once a month",
+        "Learning rare dictionary words once a month"
       ],
-      correctIndex: 1,
-      explanation: "Daily aloud practice paired with feedback trains both mouth muscles and real-time recall.",
-    },
+      "correctIndex": 1,
+      "explanation": "Daily aloud practice paired with feedback trains both mouth muscles and real-time recall."
+    }
   },
   {
-    id: "topic-42",
-    lessonNumber: 42,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "12 Real Job Interviews & Extempore Word-Chain Drills",
-    hindiTitle: "12 असली जॉब इंटरव्यू (HR/BPO/Tech) और Extempore वर्ड-चेन गेम",
-    coreRuleEn:
-      "Prepare for BPO, HR, Sales, Fresher, and Tech interviews using structured Q&A models (Tell me about yourself, Strengths/Weaknesses, Handling Pressure) plus Extempore spontaneous speaking chains ('Black -> Mobile -> Games -> Water').",
-    coreRuleHi:
-      "HR, BPO, Fresher व Tech इंटरव्यू के 12 असली प्रश्न-उत्तर सेट और अचानक किसी भी विषय पर बोलने (Extempore Word Chain) का अभ्यास AI Lab -> Interviews टैब में करें।",
-    formula: "Interview Answer = Present Role/Skill + Past Proof/Project + Future Value to Company",
-    widgetType: "none",
-    examples: [
+    "id": "topic-45",
+    "lessonNumber": 45,
+    "module": "fluency-mastery",
+    "level": "advanced",
+    "title": "Written Interviews",
+    "hindiTitle": "लिखित साक्षात्कार (Written Interviews: HR, BPO, Tech)",
+    "coreRuleEn": "Prepare for BPO, HR, Sales, Fresher, and Tech interviews using structured Q&A models (Tell me about yourself, Strengths/Weaknesses, Handling Pressure) plus Extempore spontaneous speaking chains ('Black -> Mobile -> Games -> Water').",
+    "coreRuleHi": "HR, BPO, Fresher व Tech इंटरव्यू के 12 असली प्रश्न-उत्तर सेट और अचानक किसी भी विषय पर बोलने (Extempore Word Chain) का अभ्यास AI Lab -> Interviews टैब में करें।",
+    "formula": "Interview Answer = Present Role/Skill + Past Proof/Project + Future Value to Company",
+    "widgetType": "none",
+    "examples": [
       {
-        en: "My greatest strength is staying calm under tight deadlines and communicating clearly with teammates.",
-        hi: "मेरी सबसे बड़ी ताकत कम समय में शांत रहकर टीम के साथ स्पष्ट संवाद करना है।",
-      },
+        "en": "My greatest strength is staying calm under tight deadlines and communicating clearly with teammates.",
+        "hi": "मेरी सबसे बड़ी ताकत कम समय में शांत रहकर टीम के साथ स्पष्ट संवाद करना है।"
+      }
     ],
-    quickCheck: {
-      question: "How should you answer 'What is your biggest weakness?'",
-      options: [
+    "quickCheck": {
+      "question": "How should you answer 'What is your biggest weakness?'",
+      "options": [
         "Say 'I have no weaknesses at all.'",
         "Share a real, minor skill area and explain steps you are taking to improve it.",
-        "Complain about your previous boss.",
+        "Complain about your previous boss."
       ],
-      correctIndex: 1,
-      explanation: "Self-awareness plus an active improvement plan impresses interviewers.",
-    },
+      "correctIndex": 1,
+      "explanation": "Self-awareness plus an active improvement plan impresses interviewers."
+    }
   },
   {
-    id: "topic-43",
-    lessonNumber: 43,
-    module: "vocab-drills",
-    level: "intermediate",
-    title: "A–Z Spoken Dictionary (Transitive vs Intransitive & POS)",
-    hindiTitle: "A से Z स्पोकन डिक्शनरी (Part of Speech, Transitive/Intransitive सहित)",
-    coreRuleEn:
-      "Look up everyday words with Part of Speech tags, phonetic pronunciation, Transitive (requires object, e.g., 'raise') vs Intransitive (no object, e.g., 'rise') notes, plus instant AI Dictionary expansion inside Vocabulary!",
-    coreRuleHi:
-      "शब्द के उच्चारण, Part of Speech (Noun/Verb/Adj) और Transitive vs Intransitive नियम के साथ A–Z डिक्शनरी और तुरंत AI से किसी भी नए शब्द का अर्थ खोजें!",
-    formula: "Transitive Verb + Direct Object ('open the door')  |  Intransitive ('sleep well')",
-    widgetType: "verbs",
-    examples: [
+    "id": "topic-46",
+    "lessonNumber": 46,
+    "module": "vocab-drills",
+    "level": "beginner",
+    "title": "English – Hindi Dictionary",
+    "hindiTitle": "अंग्रेज़ी – हिंदी शब्दकोश (A–Z English–Hindi Dictionary)",
+    "coreRuleEn": "Look up everyday words with Part of Speech tags, phonetic pronunciation, Transitive (requires object, e.g., 'raise') vs Intransitive (no object, e.g., 'rise') notes, plus instant AI Dictionary expansion inside Vocabulary!",
+    "coreRuleHi": "शब्द के उच्चारण, Part of Speech (Noun/Verb/Adj) और Transitive vs Intransitive नियम के साथ A–Z डिक्शनरी और तुरंत AI से किसी भी नए शब्द का अर्थ खोजें!",
+    "formula": "Transitive Verb + Direct Object ('open the door')  |  Intransitive ('sleep well')",
+    "widgetType": "verbs",
+    "examples": [
       {
-        en: "Please raise (Transitive) your hand as questions arise (Intransitive).",
-        hi: "जैसे ही प्रश्न उठें (arise), कृपया अपना हाथ ऊपर उठाएं (raise)।",
-      },
+        "en": "Please raise (Transitive) your hand as questions arise (Intransitive).",
+        "hi": "जैसे ही प्रश्न उठें (arise), कृपया अपना हाथ ऊपर उठाएं (raise)।"
+      }
     ],
-    quickCheck: {
-      question: "Which verb in 'The sun rises in the east' is used here?",
-      options: ["Transitive Verb", "Intransitive Verb", "Conjunction"],
-      correctIndex: 1,
-      explanation: "'Rises' takes no direct object here, so it is Intransitive.",
-    },
-  },
-  {
-    id: "topic-44",
-    lessonNumber: 44,
-    module: "foundations",
-    level: "beginner",
-    title: "Hindi-to-English Bridge: Vowel & Consonant Sound Guide",
-    hindiTitle: "हिंदी से अंग्रेज़ी ध्वनि सेतु (क ख ग / अ आ इ Sound Chart)",
-    coreRuleEn:
-      "Map Hindi phonetic sounds cleanly to English spellings (k=k/c, kh=kh, sh=sh, ch=ch, chh=chh, th=th, j=j vs z=z) so Indian names, cities, and unfamiliar words come out crisp and accurate.",
-    coreRuleHi:
-      "हिंदी अक्षरों (अ आ इ क ख श ष स थ द ज़ फ़) की सटीक अंग्रेज़ी स्पेलिंग और उच्चारण अंतर को समझकर नाम व नए शब्द बिना अटके पढ़ें।",
-    formula: "श/ष = sh  |  स = s  |  ज = j  |  ज़ = z  |  फ = ph/p  |  फ़ = f",
-    widgetType: "soundboard",
-    examples: [
-      {
-        en: "Notice the difference between 'zero' (/z/) and 'jealous' (/dʒ/).",
-        hi: "'ज़' (zero) और 'ज' (jealous) की ध्वनि के स्पष्ट अंतर पर ध्यान दें।",
-      },
-    ],
-    quickCheck: {
-      question: "Which pair accurately separates the /s/ and /ʃ/ sounds?",
-      options: ["same / shame", "cat / bat", "pen / pan"],
-      correctIndex: 0,
-      explanation: "'Same' opens with /s/ (स) while 'shame' opens with /ʃ/ (श).",
-    },
-  },
-  {
-    id: "topic-45",
-    lessonNumber: 45,
-    module: "vocab-drills",
-    level: "advanced",
-    title: "Daily Action Verbs & Conversation Collocations Bank",
-    hindiTitle: "दैनिक क्रिया-शब्द और स्वाभाविक Collocations (Make vs Do, Take)",
-    coreRuleEn:
-      "Stop mispairing verbs and nouns: DO homework / a favor / business / your best; MAKE a mistake / a decision / tea / progress; TAKE a break / notes / a risk; PAY attention.",
-    coreRuleHi:
-      "सही शब्द-जोड़े (Collocations) अपनाएं: Make a mistake (गलती करना — 'do mistake' नहीं), Take an exam (परीक्षा देना — 'give exam' नहीं), और Pay attention (ध्यान देना)।",
-    formula: "Do homework | Make a decision | Take a test | Pay attention | Catch a cold",
-    widgetType: "verbs",
-    examples: [
-      {
-        en: "Do your best, take notes during class, and don't worry about making small mistakes.",
-        hi: "अपना सर्वश्रेष्ठ प्रयास करें, कक्षा में नोट्स लें, और छोटी गलतियाँ होने की चिंता न करें।",
-      },
-    ],
-    quickCheck: {
-      question: "Which verb pairs naturally with 'an English exam' when you are the student?",
-      options: ["give an exam", "take an exam", "make an exam"],
-      correctIndex: 1,
-      explanation: "Students 'take' an exam while teachers 'give' (administer) an exam.",
-    },
-  },
-  {
-    id: "topic-46",
-    lessonNumber: 46,
-    module: "fluency-mastery",
-    level: "advanced",
-    title: "30-Day Fluency Integration & Public Speaking Habits",
-    hindiTitle: "30-दिन की पूर्ण धाराप्रवाह कार्ययोजना और पब्लिक स्पीकिंग आदतें",
-    coreRuleEn:
-      "Bring all 45 lessons together every single day: 5 min Shadowing Audio + 5 min AI Roleplay or Mock Interview + 5 min Vocabulary/Fun Test. Record yourself weekly to hear steady gains in tone, stress, and confidence.",
-    coreRuleHi:
-      "पिछले 45 पाठों को रोज़ के 15 मिनट में जोड़ें: 5 मिनट सुनकर दोहराना + 5 मिनट AI स्पीकिंग लैब + 5 मिनट शब्दावली/गेम्स। हर हफ्ते अपनी रिकॉर्डिंग सुनकर प्रगति परखें।",
-    formula: "5m Audio Shadowing + 5m AI Speaking Lab + 5m Games/Vocab = Real Fluency",
-    widgetType: "none",
-    examples: [
-      {
-        en: "Fluency isn't perfection without mistakes; fluency is expressing your ideas smoothly and fearlessly.",
-        hi: "धाराप्रवाह बोलने का मतलब बिना किसी गलती के रटना नहीं, बल्कि बिना डर अपने विचार सहजता से रखना है।",
-      },
-    ],
-    quickCheck: {
-      question: "What proves true spoken fluency in daily life?",
-      options: [
-        "Waiting until grammar is 100% spotless before speaking a word",
-        "Communicating thoughts clearly, politely, and steadily every day",
-        "Never asking anyone to repeat a question",
+    "quickCheck": {
+      "question": "Which verb in 'The sun rises in the east' is used here?",
+      "options": [
+        "Transitive Verb",
+        "Intransitive Verb",
+        "Conjunction"
       ],
-      correctIndex: 1,
-      explanation: "Clear, steady communication builds fluency fastest through daily real use.",
-    },
-  },
+      "correctIndex": 1,
+      "explanation": "'Rises' takes no direct object here, so it is Intransitive."
+    }
+  }
 ];
 
 export interface SoundboardRuleItem {

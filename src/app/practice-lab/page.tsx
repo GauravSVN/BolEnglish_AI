@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { LearningLevel } from "@/types/learning";
-import { speakEnglish, stopSpeaking } from "@/lib/speech";
+import { speakEnglish, speakHindi, stopSpeaking } from "@/lib/speech";
 import { MockInterviewStudio } from "@/components/MockInterviewStudio";
 import { WritingCoachPanel } from "@/components/WritingCoachPanel";
 import { useApp } from "@/context/AppContext";
@@ -275,20 +275,23 @@ function PracticeLabInner() {
       });
 
       const data = await res.json();
-      const replyText = data.reply || "Great effort! Keep speaking.";
-      const avoidText = String(data.avoid || "None — natural phrasing!");
+      const replyText =
+        data.reply || "बहुत बढ़िया प्रयास! इसी तरह रोज़ बोलने का अभ्यास जारी रखें।";
+      const avoidText = String(
+        data.avoid || "कोई बड़ी गलती नहीं — स्वाभाविक वाक्य!"
+      );
       const cleanBetter = String(data.betterPhrasing || trimmed);
       const hasMistake =
         avoidText.trim().length > 0 &&
-        !/^(none|no mistake)/i.test(avoidText.trim()) &&
+        !/^(none|no mistake|कोई.*गलती नहीं)/i.test(avoidText.trim()) &&
         cleanBetter.toLowerCase().trim() !== trimmed.toLowerCase().trim();
 
       const spokenFeedbackMessage = hasMistake
-        ? `Correction: Instead of "${avoidText}", say "${cleanBetter}". ${replyText}`
+        ? `${replyText} सही अंग्रेज़ी वाक्य है: ${cleanBetter}`
         : replyText;
 
       const chatMessage = hasMistake
-        ? `❌ Mistake: "${avoidText}"\n✅ Say Instead: "${cleanBetter}"\n\n${replyText}`
+        ? `❌ गलती: "${avoidText}"\n✅ ऐसे बोलें: "${cleanBetter}"\n\n${replyText}`
         : replyText;
 
       setMessages((prev) => [...prev, { role: "assistant", content: chatMessage }]);
@@ -296,24 +299,27 @@ function PracticeLabInner() {
         avoid: avoidText,
         mistakeSpot: data.mistakeSpot || "",
         betterPhrasing: cleanBetter,
-        hindiTip: data.hindiTip || "Keep practicing daily!",
+        hindiTip: data.hindiTip || "रोज़ थोड़ा-थोड़ा बोलने का अभ्यास करते रहें!",
         fluencyScore: data.fluencyScore || 85,
         provider: data.provider || "built-in-coach",
         fillerCount,
       });
 
       if (autoListenAfter && typeof window !== "undefined" && "speechSynthesis" in window) {
-        setCallStateText("AI Speaking...");
+        setCallStateText("AI बोल रहा है...");
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(spokenFeedbackMessage);
-        u.lang = "en-US";
+        u.lang = "hi-IN";
+        const voices = window.speechSynthesis.getVoices();
+        const hiVoice = voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
+        if (hiVoice) u.voice = hiVoice;
         u.onend = () => {
           setCallStateText("Listening to you...");
           void startVoiceCapture(true);
         };
         window.speechSynthesis.speak(u);
       } else {
-        speakEnglish(spokenFeedbackMessage, 0.95);
+        speakHindi(spokenFeedbackMessage, 0.98);
       }
 
       recordPracticeSession(
@@ -855,11 +861,9 @@ function PracticeLabInner() {
                     {feedback.betterPhrasing}
                   </p>
                 </div>
-                {bilingual && (
-                  <p className="nested-box text-[#1E3A2F] dark:text-[#DCE6E1] p-3 rounded-xl font-hindi">
-                    <strong>Hindi Tip:</strong> {feedback.hindiTip}
-                  </p>
-                )}
+                <p className="nested-box text-[#1E3A2F] dark:text-[#DCE6E1] p-3 rounded-xl font-hindi">
+                  <strong>हिंदी सलाह (Hindi Tip):</strong> {feedback.hindiTip}
+                </p>
                 <p className="text-[11px] text-[#3E564D] dark:text-[#9EB5AB]">
                   Filler Words Detected: <strong>{feedback.fillerCount ?? 0}</strong>{" "}
                   • Engine: {feedback.provider}

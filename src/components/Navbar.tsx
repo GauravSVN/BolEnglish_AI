@@ -37,7 +37,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#061A12]/95 backdrop-blur-md border-b border-[#B7C7BC] dark:border-[#1D4D3A] shadow-sm dark:shadow-black/50">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#061A12]/95 backdrop-blur-md border-b border-[#B7C7BC] dark:border-[#1D4D3A] shadow-sm dark:shadow-black/50">
         <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 text-left shrink-0">
             <img
@@ -72,11 +72,11 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               onClick={toggleBilingual}
               title="Switch between English Only (EN) and English + Hindi (EN + हिंदी)"
-              className="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#F4F7F4] dark:bg-[#0B261C] hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors flex items-center gap-1.5 whitespace-nowrap"
+              className="px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#F4F7F4] dark:bg-[#0B261C] hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"
             >
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -90,7 +90,7 @@ export function Navbar() {
               onClick={() => setGuideOpen(true)}
               title="How to use this app"
               aria-label="App Guide"
-              className="w-9 h-9 rounded-full border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#CED46A]/45 dark:bg-[#0B261C] text-[#07553B] dark:text-[#CED46A] font-heading font-extrabold text-sm flex items-center justify-center hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#CED46A]/45 dark:bg-[#0B261C] text-[#07553B] dark:text-[#CED46A] font-heading font-extrabold text-sm flex items-center justify-center hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors shrink-0"
             >
               !
             </button>
@@ -98,7 +98,7 @@ export function Navbar() {
             <button
               onClick={toggleTheme}
               aria-label="Toggle Light or Dark Mode"
-              className="w-9 h-9 rounded-full border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#F4F7F4] dark:bg-[#0B261C] flex items-center justify-center hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#B7C7BC] dark:border-[#CED46A]/30 bg-[#F4F7F4] dark:bg-[#0B261C] flex items-center justify-center hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors shrink-0"
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4 text-[#CED46A]" />
@@ -167,7 +167,7 @@ export function Navbar() {
       </header>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#061A12]/95 backdrop-blur border-t border-[#B7C7BC] dark:border-[#1D4D3A] grid grid-cols-5 text-[11px] font-medium">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#061A12]/95 backdrop-blur border-t border-[#B7C7BC] dark:border-[#1D4D3A] grid grid-cols-5 text-[11px] font-medium pb-[env(safe-area-inset-bottom)]">
         {MOBILE_BOTTOM_ITEMS.map((item) => (
           <Link
             key={item.href}
