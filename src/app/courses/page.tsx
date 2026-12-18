@@ -73,7 +73,7 @@ export default function CoursesHubPage() {
         </Link>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 min-w-0">
         {LEVELS.map((lvl) => {
           const meta = LEVEL_METADATA[lvl];
           const trackLessons = LESSONS.filter((l) => l.level === lvl);
@@ -89,10 +89,10 @@ export default function CoursesHubPage() {
                 lvl === student.assignedLevel
                   ? "surface-card-featured"
                   : "surface-card"
-              } rounded-2xl p-6 flex flex-col justify-between space-y-5`}
+              } rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 min-w-0 w-full overflow-hidden`}
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <LevelBadge level={lvl} />
                   <span className="text-xs font-bold text-[#07553B] dark:text-[#CED46A]">
                     {levelPdfTopics.length} PDF Topics • {doneCount}/{trackLessons.length} Days
@@ -103,18 +103,18 @@ export default function CoursesHubPage() {
                   {bilingual ? meta.hindiSubtitle : meta.subtitle}
                 </p>
 
-                <div className="space-y-1.5 pt-1">
+                <div className="space-y-1.5 pt-1 min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-[#07553B] dark:text-[#CED46A]">
                     Jump Directly to Any {lvl} Topic:
                   </p>
-                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                  <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1 min-w-0">
                     {levelPdfTopics.map((topic) => (
                       <Link
                         key={topic.id}
                         href={`/courses/${lvl}?tab=topics&topic=${topic.id}`}
-                        className="nested-box px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors"
+                        className="nested-box px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors min-w-0"
                       >
-                        <span className="font-semibold truncate">
+                        <span className="font-semibold truncate min-w-0 flex-1">
                           #{topic.lessonNumber} {topic.title}
                         </span>
                         <span className="shrink-0 text-[#07553B] dark:text-[#CED46A] font-bold">
@@ -125,16 +125,16 @@ export default function CoursesHubPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 pt-1">
+                <div className="space-y-1.5 pt-1 min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-[#3E564D] dark:text-[#9EB5AB]">
                     15-Min Daily Path:
                   </p>
                   {trackLessons.map((lesson) => (
                     <div
                       key={lesson.id}
-                      className="sub-box px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2"
+                      className="sub-box px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2 min-w-0"
                     >
-                      <span className="font-semibold truncate">
+                      <span className="font-semibold truncate min-w-0 flex-1">
                         Day {lesson.dayNumber}: {lesson.title}
                       </span>
                       <span className="shrink-0 text-[#07553B] dark:text-[#CED46A] font-bold">
@@ -172,14 +172,14 @@ export default function CoursesHubPage() {
             </p>
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#3E564D] dark:text-[#9EB5AB]" />
+          <div className="relative w-full md:w-72 shrink-0">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#3E564D] dark:text-[#9EB5AB]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search lesson # or topic..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl text-xs surface-card focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
+              className="w-full min-w-0 pl-9 pr-3 py-2 rounded-xl text-xs surface-card focus:outline-none focus:ring-2 focus:ring-[#07553B] dark:focus:ring-[#CED46A]"
             />
           </div>
         </div>
@@ -234,17 +234,17 @@ export default function CoursesHubPage() {
             No courses match your filter. Try clearing the search or selecting &quot;All Levels&quot;.
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0">
             {filteredTopics.map((topic) => {
               const mod = PDF_MODULES.find((m) => m.id === topic.module);
               return (
                 <Link
                   key={topic.id}
                   href={`/courses/${topic.level}?tab=topics&topic=${topic.id}`}
-                  className="surface-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors"
+                  className="surface-card rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-[#07553B] dark:hover:border-[#CED46A] transition-colors min-w-0 w-full overflow-hidden"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="space-y-2 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#07553B]/10 text-[#07553B] dark:bg-[#CED46A]/15 dark:text-[#CED46A]">
                         Lesson {topic.lessonNumber}
                       </span>

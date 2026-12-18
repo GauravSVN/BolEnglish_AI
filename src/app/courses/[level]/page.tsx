@@ -148,9 +148,9 @@ function CourseLevelInner({ level }: { level: LearningLevel }) {
       ) : courseMode === "stories" ? (
         <StorytellingStudio />
       ) : (
-      <div className="grid lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
         {/* Left: Day List */}
-        <div className="lg:col-span-4 space-y-3">
+        <div className="lg:col-span-4 space-y-3 min-w-0 w-full">
           {trackLessons.map((lesson) => {
             const isSelected = lesson.id === activeLesson.id;
             const isDone = student.completedLessons.includes(lesson.id);
@@ -180,7 +180,7 @@ function CourseLevelInner({ level }: { level: LearningLevel }) {
 
         {/* Right: Active Lesson Content */}
         {activeLesson && (
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 space-y-6 min-w-0 w-full">
             <div className="surface-card rounded-2xl p-6 space-y-5">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
